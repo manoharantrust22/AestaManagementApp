@@ -57,7 +57,7 @@ function weekBoundsContaining(date: string): { start: string; end: string } {
   };
 }
 
-async function fetchAttendanceWeek(
+export async function fetchAttendanceWeek(
   supabase: ReturnType<typeof createClient>,
   siteId: string,
   weekStart: string,
