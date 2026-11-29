@@ -9,7 +9,8 @@ import { weekEndStr } from "@/lib/utils/weekUtils";
 import { withTimeout, TIMEOUTS } from "@/lib/utils/timeout";
 import { fetchAttendanceWeek } from "@/hooks/useAttendanceWeeksInfinite";
 import { useCivilCategoryId } from "@/hooks/queries/useCivilCategoryId";
-import { buildWeek, type HolidayRow, type WeekModel } from "./weekModel";
+import { buildWeek, type WeekModel } from "./weekModel";
+import type { SiteHoliday } from "@/components/attendance/HolidayConfirmDialog";
 
 /**
  * One Sunday→Saturday week of attendance for the selected site, as a WeekModel.
@@ -19,6 +20,8 @@ import { buildWeek, type HolidayRow, type WeekModel } from "./weekModel";
  */
 export function useAttendanceWeek(weekStart: string): {
   week: WeekModel | undefined;
+  /** Full holiday rows for the week (for the revoke dialog). */
+  holidays: SiteHoliday[];
   isLoading: boolean;
   error: Error | null;
   refetch: () => void;
@@ -32,7 +35,7 @@ export function useAttendanceWeek(weekStart: string): {
     enabled: !!siteId,
     staleTime: cacheTTL.transactional,
     refetchOnWindowFocus: false,
-    queryFn: async (): Promise<WeekModel> => {
+    queryFn: async (): Promise<{ week: WeekModel; holidays: SiteHoliday[] }> => {
       const supabase = createClient();
       const weekEnd = weekEndStr(weekStart);
       const [{ data }, holidaysRes] = await Promise.all([
@@ -40,22 +43,28 @@ export function useAttendanceWeek(weekStart: string): {
         withTimeout(
           Promise.resolve(
             (supabase.from("site_holidays") as any)
-              .select("date, reason, trade_category_id")
+              .select("*")
               .eq("site_id", siteId!)
               .gte("date", weekStart)
               .lte("date", weekEnd)
           ),
           TIMEOUTS.QUERY,
           "Holiday fetch timed out. Please retry."
-        ) as Promise<{ data: HolidayRow[] | null; error: { message: string } | null }>,
+        ) as Promise<{ data: SiteHoliday[] | null; error: { message: string } | null }>,
       ]);
       if (holidaysRes.error) console.warn("[v2 attendance] holidays:", holidaysRes.error.message);
-      return buildWeek(data, holidaysRes.data ?? [], weekStart, dayjs().format("YYYY-MM-DD"), civilCategoryId);
+      const holidays = holidaysRes.data ?? [];
+      const rows = holidays.map((h) => ({ date: h.date, reason: h.reason, trade_category_id: h.trade_category_id ?? null }));
+      return {
+        week: buildWeek(data, rows, weekStart, dayjs().format("YYYY-MM-DD"), civilCategoryId),
+        holidays,
+      };
     },
   });
 
   return {
-    week: q.data,
+    week: q.data?.week,
+    holidays: q.data?.holidays ?? [],
     isLoading: q.isLoading,
     error: (q.error as Error) ?? null,
     refetch: () => void q.refetch(),

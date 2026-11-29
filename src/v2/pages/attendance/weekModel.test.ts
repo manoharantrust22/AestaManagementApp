@@ -82,6 +82,20 @@ describe("buildWeek money classification", () => {
     expect(mon.marketCount).toBe(3);
   });
 
+  it("leaves market rows tagged to a task-work package out of pending (paid via the package)", () => {
+    const w2 = buildWeek(
+      raw({
+        marketAttendance: [
+          { id: "m1", date: "2026-11-24", count: 1, rate_per_person: 1100, total_cost: 1100, day_units: 1, is_paid: false, task_work_package_id: "pkg-1", labor_roles: { name: "Mason" } },
+          { id: "m2", date: "2026-11-24", count: 1, rate_per_person: 600, total_cost: 600, day_units: 1, is_paid: false, task_work_package_id: null, labor_roles: { name: "Helper" } },
+        ],
+      }),
+      [], WEEK, "2026-11-28", CIVIL
+    );
+    expect(day(w2, "2026-11-24").market).toBe(1700);
+    expect(day(w2, "2026-11-24").pending).toBe(600);
+  });
+
   it("falls back to count x rate x units when market total_cost is missing", () => {
     const w2 = buildWeek(
       raw({ marketAttendance: [{ id: "m", date: "2026-11-24", count: 2, rate_per_person: 600, total_cost: null, day_units: 1.5, is_paid: false, labor_roles: { name: "Helper" } }] }),

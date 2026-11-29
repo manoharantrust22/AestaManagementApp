@@ -94,7 +94,7 @@ export async function fetchAttendanceWeek(
 
   const marketQuery = (supabase.from("market_laborer_attendance") as any)
     .select(
-      "id, role_id, date, count, work_days, rate_per_person, total_cost, day_units, snacks_per_person, total_snacks, in_time, out_time, is_paid, payment_notes, engineer_transaction_id, expense_id, labor_roles(name)"
+      "id, role_id, date, count, work_days, rate_per_person, total_cost, day_units, snacks_per_person, total_snacks, in_time, out_time, is_paid, payment_notes, engineer_transaction_id, expense_id, task_work_package_id, labor_roles(name)"
     )
     .eq("site_id", siteId)
     .gte("date", from)

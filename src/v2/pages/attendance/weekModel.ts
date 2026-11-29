@@ -11,6 +11,8 @@
  *   - Tea       = site entries (skipping group entries that have allocations)
  *                 + allocations at percentage × entry total
  *   - Pending   = unpaid salary-settleable named rows (daily, no package) + unpaid market
+ *                 rows not on a package — the same rule as Salary Settlements' pending
+ *                 (get_payments_ledger pending_da / pending_ma)
  */
 
 import dayjs from "dayjs";
@@ -54,6 +56,8 @@ export interface MarketGroup {
   rate: number;
   amount: number;
   paid: boolean;
+  /** Tagged to a fixed-price task-work package — paid via the package, not salary. */
+  onPackage: boolean;
 }
 
 export interface DayModel {
@@ -178,6 +182,7 @@ export function buildWeek(
         rate,
         amount: num(m.total_cost) || count * rate * units,
         paid: !!m.is_paid,
+        onPackage: !!m.task_work_package_id,
       };
     });
 
@@ -189,7 +194,7 @@ export function buildWeek(
     const dayTea = tea.get(date) ?? 0;
     const pending =
       named.filter((n) => n.kind === "daily" && !n.paid).reduce((a, n) => a + n.amount, 0) +
-      marketGroups.filter((g) => !g.paid).reduce((a, g) => a + g.amount, 0);
+      marketGroups.filter((g) => !g.paid && !g.onPackage).reduce((a, g) => a + g.amount, 0);
     const marketCount = marketGroups.reduce((a, g) => a + g.count, 0);
     const manDays =
       named.reduce((a, n) => a + n.units, 0) + marketGroups.reduce((a, g) => a + g.count * g.units, 0);
