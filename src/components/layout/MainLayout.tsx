@@ -86,6 +86,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useThemeMode } from "@/contexts/ThemeContext";
 import { useSyncStatus } from "@/hooks/useSyncStatus";
 import SiteSelector from "@/components/layout/SiteSelector";
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
+import V2AvailableBanner from "@/v2/shell/V2AvailableBanner";
+import { switchTarget, writeAppPreference } from "@/v2/shell/appSwitch";
 import { useSelectedSite } from "@/contexts/SiteContext";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import ActiveSectionChip from "@/components/layout/ActiveSectionChip";
@@ -1373,6 +1376,18 @@ export default function MainLayout({
               </Box>
             </Box>
             <Divider />
+            <MenuItem
+              onClick={() => {
+                handleUserMenuClose();
+                writeAppPreference("v2");
+                router.push(switchTarget(pathname + window.location.search, "v2"));
+              }}
+            >
+              <ListItemIcon>
+                <SwapHorizIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>Switch to new app</ListItemText>
+            </MenuItem>
             <MenuItem onClick={handleSettings}>
               <ListItemIcon>
                 <PersonIcon fontSize="small" />
@@ -1524,6 +1539,7 @@ export default function MainLayout({
         }}
       >
         <Toolbar sx={{ minHeight: { xs: 56, sm: 64 } }} />
+        <V2AvailableBanner />
         {children}
       </Box>
 
