@@ -36,7 +36,7 @@ export default function DayDetail({
   const past = day.status !== "future";
 
   let actions: React.ReactNode = null;
-  if (canEdit) {
+  if (canEdit && day.status !== "prestart") {
     if (day.status === "future") {
       actions = <Button variant="outlined" onClick={onHoliday}>Plan a holiday</Button>;
     } else if (day.status === "holiday") {

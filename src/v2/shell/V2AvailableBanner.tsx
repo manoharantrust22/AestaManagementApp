@@ -25,7 +25,9 @@ export default function V2AvailableBanner() {
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const hasV2 = toV2Path(pathname) !== null;
-  const [hidden, setHidden] = useState(() => (hasV2 ? isDismissed(pathname) : true));
+  // Hidden until mounted: sessionStorage only exists on the client, so reading it
+  // during render would make the server HTML differ from the first client render.
+  const [hidden, setHidden] = useState(true);
 
   useEffect(() => {
     setHidden(hasV2 ? isDismissed(pathname) : true);

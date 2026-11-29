@@ -18,8 +18,10 @@ function parts(t: WeekModel["totals"]): Array<[string, number]> {
   return all.filter(([, v]) => v > 0);
 }
 
+const fullyPaid = (t: WeekModel["totals"]) => t.pending === 0 && t.unpaidCompany === 0 && t.labour > 0;
+
 function SettlePill({ t }: { t: WeekModel["totals"] }) {
-  if (t.pending > 0) return <Chip size="small" color="warning" label="Not settled" sx={{ height: 22 }} />;
+  if (t.pending > 0 || t.unpaidCompany > 0) return <Chip size="small" color="warning" label="Not settled" sx={{ height: 22 }} />;
   if (t.labour > 0) return <Chip size="small" color="success" label="All paid" sx={{ height: 22 }} />;
   return <Chip size="small" variant="outlined" label="Nothing yet" sx={{ height: 22 }} />;
 }
@@ -27,7 +29,7 @@ function SettlePill({ t }: { t: WeekModel["totals"] }) {
 function UnmarkedPrompt({ week }: { week: WeekModel }) {
   const t = week.totals;
   const n = week.unmarkedDates.length;
-  if (n === 0 || (t.pending === 0 && t.labour > 0)) return null;
+  if (n === 0 || fullyPaid(t)) return null;
   const list = week.unmarkedDates.map((d) => dayjs(d).format("ddd D")).join(", ");
   return (
     <Box

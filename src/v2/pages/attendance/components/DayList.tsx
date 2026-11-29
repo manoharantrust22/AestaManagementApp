@@ -22,7 +22,7 @@ export default function DayList({
     <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
       {days.map((d) => {
         const dj = dayjs(d.date);
-        const muted = d.status === "off" || d.status === "future";
+        const muted = d.status === "off" || d.status === "future" || d.status === "prestart";
         return (
           <Box
             key={d.date}

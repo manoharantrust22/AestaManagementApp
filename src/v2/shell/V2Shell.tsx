@@ -47,6 +47,8 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useSessionRefresh } from "@/hooks/useSessionRefresh";
 import SiteSelector from "@/components/layout/SiteSelector";
+import StaleStateSnackbar from "@/components/layout/StaleStateSnackbar";
+import ConnectionDegradedSnackbar from "@/components/layout/ConnectionDegradedSnackbar";
 import { V2_NAV, type V2NavItem } from "./nav";
 import { switchTarget, writeAppPreference } from "./appSwitch";
 
@@ -225,6 +227,10 @@ export default function V2Shell({ children }: { children: ReactNode }) {
       <Box component="main" sx={{ flex: 1, minWidth: 0, pt: "52px" }}>
         {children}
       </Box>
+
+      {/* Same app-wide recovery prompts as MainLayout (stale state / degraded connection). */}
+      <StaleStateSnackbar />
+      <ConnectionDegradedSnackbar />
     </Box>
   );
 }

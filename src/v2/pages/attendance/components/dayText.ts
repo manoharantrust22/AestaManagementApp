@@ -9,6 +9,8 @@ export function dayLine(d: DayModel): string {
       return "Tap to plan a holiday";
     case "off":
       return "Weekly off";
+    case "prestart":
+      return "Site had not started";
     case "unmarked":
       return "Tap to mark who came";
     case "today":

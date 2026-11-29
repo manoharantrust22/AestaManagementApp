@@ -31,6 +31,7 @@ import { useInvalidateAttendanceData } from "@/hooks/useAttendanceData";
 import { useCivilCategoryId } from "@/hooks/queries/useCivilCategoryId";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAttendanceWeek } from "./useAttendanceWeek";
+import { pickHoliday } from "./weekModel";
 import WeekNav from "./components/WeekNav";
 import WeekCard from "./components/WeekCard";
 import DayList from "./components/DayList";
@@ -98,7 +99,8 @@ export default function AttendanceV2Page() {
   }
 
   const day = week && openDate ? week.days.find((d) => d.date === openDate) ?? null : null;
-  const existingHoliday = holidayFor ? holidays.find((h) => h.date === holidayFor) ?? null : null;
+  // Only Civil/site-wide holidays — never open (and so never revoke) another trade's.
+  const existingHoliday = holidayFor ? pickHoliday(holidays, holidayFor, civilCategoryId) : null;
 
   const detail = (d: NonNullable<typeof day>) => (
     <DayDetail

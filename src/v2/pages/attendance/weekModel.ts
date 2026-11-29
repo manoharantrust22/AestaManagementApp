@@ -32,7 +32,9 @@ export type DayStatus =
   | "today"
   | "unmarked"
   | "off"
-  | "future";
+  | "future"
+  /** Before the site's start date — not work that was missed. */
+  | "prestart";
 
 export type NamedKind = "daily" | "company" | "taskWork";
 
@@ -75,6 +77,7 @@ export interface DayModel {
   /** Labour cost for the day (tea is separate). */
   cost: number;
   pending: number;
+  unpaidCompany: number;
   workNote: string | null;
   named: NamedEntry[];
   marketGroups: MarketGroup[];
@@ -89,7 +92,10 @@ export interface WeekTotals {
   tea: number;
   manDays: number;
   holidays: number;
+  /** Owed via Salary Settlements: unpaid daily + non-package market, before today. */
   pending: number;
+  /** Unpaid company (contract-type) pay before today — not in `pending`, but the week isn't "all paid". */
+  unpaidCompany: number;
 }
 
 export interface WeekModel {
@@ -133,18 +139,34 @@ function teaByDate(raw: RawAttendanceData): Map<string, number> {
   return tea;
 }
 
-function holidayFor(date: string, holidays: HolidayRow[], civilCategoryId: string | null): HolidayRow | undefined {
-  return holidays.find(
-    (h) => h.date === date && (h.trade_category_id == null || h.trade_category_id === civilCategoryId)
+/**
+ * The holiday that applies to Civil on `date`: a Civil-scoped row first, else a
+ * site-wide (null) row. Other trades' holidays never match — so a Civil action
+ * can never open (or revoke) another trade's holiday.
+ */
+export function pickHoliday<H extends { date: string; trade_category_id?: string | null }>(
+  holidays: H[],
+  date: string,
+  civilCategoryId: string | null
+): H | null {
+  const onDay = holidays.filter((h) => h.date === date);
+  return (
+    (civilCategoryId != null ? onDay.find((h) => h.trade_category_id === civilCategoryId) : undefined) ??
+    onDay.find((h) => h.trade_category_id == null) ??
+    null
   );
 }
+
+/** Same rule as the old page's settled lock (AttendanceDrawer): paid flag OR attached to a settlement. */
+const isPaidRow = (r: any): boolean => !!r.is_paid || r.settlement_group_id != null;
 
 export function buildWeek(
   raw: RawAttendanceData,
   holidays: HolidayRow[],
   weekStart: string,
   today: string,
-  civilCategoryId: string | null
+  civilCategoryId: string | null,
+  siteStartDate: string | null = null
 ): WeekModel {
   const tea = teaByDate(raw);
   const notes = new Map<string, string | null>();
@@ -166,7 +188,7 @@ export function buildWeek(
       kind: kindOf(r),
       units: num(r.day_units) || num(r.work_days) || 1,
       amount: num(r.daily_earnings),
-      paid: !!r.is_paid,
+      paid: isPaidRow(r),
       status: r.attendance_status || "confirmed",
     }));
 
@@ -181,7 +203,7 @@ export function buildWeek(
         units,
         rate,
         amount: num(m.total_cost) || count * rate * units,
-        paid: !!m.is_paid,
+        paid: isPaidRow(m),
         onPackage: !!m.task_work_package_id,
       };
     });
@@ -192,14 +214,20 @@ export function buildWeek(
     const taskWork = sum("taskWork");
     const market = marketGroups.reduce((a, g) => a + g.amount, 0);
     const dayTea = tea.get(date) ?? 0;
-    const pending =
-      named.filter((n) => n.kind === "daily" && !n.paid).reduce((a, n) => a + n.amount, 0) +
-      marketGroups.filter((g) => !g.paid && !g.onPackage).reduce((a, g) => a + g.amount, 0);
+    // Salary Settlements only counts days before today (get_payments_ledger: date < CURRENT_DATE).
+    const owedYet = date < today;
+    const pending = owedYet
+      ? named.filter((n) => n.kind === "daily" && !n.paid).reduce((a, n) => a + n.amount, 0) +
+        marketGroups.filter((g) => !g.paid && !g.onPackage).reduce((a, g) => a + g.amount, 0)
+      : 0;
+    const unpaidCompany = owedYet
+      ? named.filter((n) => n.kind === "company" && !n.paid).reduce((a, n) => a + n.amount, 0)
+      : 0;
     const marketCount = marketGroups.reduce((a, g) => a + g.count, 0);
     const manDays =
       named.reduce((a, n) => a + n.units, 0) + marketGroups.reduce((a, g) => a + g.count * g.units, 0);
 
-    const holiday = holidayFor(date, holidays, civilCategoryId);
+    const holiday = pickHoliday(holidays, date, civilCategoryId);
     const recorded = named.length > 0 || marketGroups.length > 0 || dayTea > 0;
     let status: DayStatus;
     if (holiday) status = "holiday";
@@ -207,7 +235,8 @@ export function buildWeek(
       if (named.some((n) => n.status === "draft")) status = "draft";
       else if (named.some((n) => n.status === "morning_entry")) status = "morning";
       else status = "confirmed";
-    } else if (date > today) status = "future";
+    } else if (siteStartDate && date < siteStartDate) status = "prestart";
+    else if (date > today) status = "future";
     else if (date === today) status = "today";
     else if (dayjs(date).day() === 0) status = "off";
     else status = "unmarked";
@@ -226,6 +255,7 @@ export function buildWeek(
       tea: dayTea,
       cost: daily + company + taskWork + market,
       pending,
+      unpaidCompany,
       workNote: notes.get(date) ?? null,
       named,
       marketGroups,
@@ -247,6 +277,7 @@ export function buildWeek(
       manDays: total("manDays"),
       holidays: days.filter((d) => d.status === "holiday").length,
       pending: total("pending"),
+      unpaidCompany: total("unpaidCompany"),
     },
     unmarkedDates: days.filter((d) => d.status === "unmarked").map((d) => d.date),
   };

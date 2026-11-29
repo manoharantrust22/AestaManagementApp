@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { RawAttendanceData } from "@/hooks/useAttendanceData";
-import { buildWeek, type HolidayRow } from "./weekModel";
+import { buildWeek, pickHoliday, type HolidayRow } from "./weekModel";
 
 const WEEK = "2026-11-22"; // Sunday
 const CIVIL = "civil-cat";
@@ -196,5 +196,49 @@ describe("buildWeek day status", () => {
       [], WEEK, "2026-11-28", CIVIL
     );
     expect(day(w, "2026-11-23").workNote).toBe("Column shuttering");
+  });
+});
+
+describe("review fixes", () => {
+  it("F4: days before the site start date are neither red nor counted as unmarked", () => {
+    const w = buildWeek(raw(), [], WEEK, "2026-11-28", CIVIL, "2026-11-25");
+    expect(day(w, "2026-11-23").status).toBe("prestart");
+    expect(day(w, "2026-11-24").status).toBe("prestart");
+    expect(day(w, "2026-11-26").status).toBe("unmarked");
+    expect(w.unmarkedDates).toEqual(["2026-11-25", "2026-11-26", "2026-11-27"]);
+  });
+
+  it("F5: tracks unpaid company pay separately so a company-only week is not 'all paid'", () => {
+    const w = buildWeek(
+      raw({ dailyAttendance: [named({ id: "c", date: "2026-11-23", amount: 1000, type: "contract" })] }),
+      [], WEEK, "2026-11-28", CIVIL
+    );
+    expect(w.totals.pending).toBe(0);
+    expect(w.totals.unpaidCompany).toBe(1000);
+  });
+
+  it("F6: a row with a settlement attached counts as paid even if is_paid is stale", () => {
+    const row = { ...named({ id: "a", date: "2026-11-23", amount: 900 }), settlement_group_id: "sg-1" };
+    const w = buildWeek(raw({ dailyAttendance: [row] }), [], WEEK, "2026-11-28", CIVIL);
+    expect(day(w, "2026-11-23").named[0].paid).toBe(true);
+    expect(w.totals.pending).toBe(0);
+  });
+
+  it("F6: today's attendance is not pending yet (same as Salary Settlements)", () => {
+    const w = buildWeek(
+      raw({ dailyAttendance: [named({ id: "a", date: "2026-11-25", amount: 900 })] }),
+      [], WEEK, "2026-11-25", CIVIL
+    );
+    expect(w.totals.pending).toBe(0);
+    expect(day(w, "2026-11-25").cost).toBe(900);
+  });
+
+  it("F1: pickHoliday ignores another trade's holiday and prefers Civil/site-wide", () => {
+    const hs = [
+      { id: "p", date: "2026-11-24", reason: "Painting", trade_category_id: "other" },
+      { id: "s", date: "2026-11-25", reason: "Site", trade_category_id: null },
+    ];
+    expect(pickHoliday(hs, "2026-11-24", CIVIL)).toBeNull();
+    expect(pickHoliday(hs, "2026-11-25", CIVIL)?.id).toBe("s");
   });
 });

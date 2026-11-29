@@ -27,6 +27,9 @@ vi.mock("@/components/layout/SiteSelector", () => ({
   default: () => <div data-testid="site-selector" />,
 }));
 
+vi.mock("@/components/layout/StaleStateSnackbar", () => ({ default: () => <div data-testid="stale-snackbar" /> }));
+vi.mock("@/components/layout/ConnectionDegradedSnackbar", () => ({ default: () => <div data-testid="degraded-snackbar" /> }));
+
 import V2Shell from "./V2Shell";
 
 describe("V2Shell", () => {
@@ -58,5 +61,11 @@ describe("V2Shell", () => {
   it("renders the page content", () => {
     render(<V2Shell><p>page body</p></V2Shell>);
     expect(screen.getByText("page body")).toBeInTheDocument();
+  });
+
+  it("F3: mounts the app-wide connection recovery prompts like the old app", () => {
+    render(<V2Shell><p>page</p></V2Shell>);
+    expect(screen.getByTestId("stale-snackbar")).toBeInTheDocument();
+    expect(screen.getByTestId("degraded-snackbar")).toBeInTheDocument();
   });
 });

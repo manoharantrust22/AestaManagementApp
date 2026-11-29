@@ -29,9 +29,10 @@ export function useAttendanceWeek(weekStart: string): {
   const { selectedSite } = useSelectedSite();
   const siteId = selectedSite?.id;
   const civilCategoryId = useCivilCategoryId(siteId);
+  const siteStartDate = (selectedSite as { start_date?: string | null } | null)?.start_date ?? null;
 
   const q = useQuery({
-    queryKey: ["attendance", "site", siteId, "v2week", weekStart, civilCategoryId],
+    queryKey: ["attendance", "site", siteId, "v2week", weekStart, civilCategoryId, siteStartDate],
     enabled: !!siteId,
     staleTime: cacheTTL.transactional,
     refetchOnWindowFocus: false,
@@ -56,7 +57,7 @@ export function useAttendanceWeek(weekStart: string): {
       const holidays = holidaysRes.data ?? [];
       const rows = holidays.map((h) => ({ date: h.date, reason: h.reason, trade_category_id: h.trade_category_id ?? null }));
       return {
-        week: buildWeek(data, rows, weekStart, dayjs().format("YYYY-MM-DD"), civilCategoryId),
+        week: buildWeek(data, rows, weekStart, dayjs().format("YYYY-MM-DD"), civilCategoryId, siteStartDate),
         holidays,
       };
     },

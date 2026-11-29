@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 
 const push = vi.fn();
 let pathname = "/site/attendance";
@@ -40,5 +41,13 @@ describe("V2AvailableBanner", () => {
     unmount();
     render(<V2AvailableBanner />);
     expect(screen.queryByText("A new version of this page is ready")).toBeNull();
+  });
+
+  it("F2: renders nothing on the first (server) render so hydration matches", () => {
+    pathname = "/site/attendance";
+    window.sessionStorage.setItem("aesta.v2banner./site/attendance", "1");
+    expect(renderToString(<V2AvailableBanner />)).toBe("");
+    window.sessionStorage.clear();
+    expect(renderToString(<V2AvailableBanner />)).toBe("");
   });
 });

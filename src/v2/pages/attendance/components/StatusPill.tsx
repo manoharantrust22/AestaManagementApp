@@ -11,6 +11,7 @@ const PILL: Record<DayStatus, { label: string; color: ChipProps["color"]; varian
   unmarked: { label: "Not marked", color: "error", variant: "outlined" },
   off: { label: "Sunday off", color: "default", variant: "outlined" },
   future: { label: "Upcoming", color: "default", variant: "outlined" },
+  prestart: { label: "Before site start", color: "default", variant: "outlined" },
 };
 
 export default function StatusPill({ status }: { status: DayStatus }) {

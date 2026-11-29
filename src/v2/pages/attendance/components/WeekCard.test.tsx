@@ -19,6 +19,7 @@ function week(over: Partial<WeekModel["totals"]> = {}, unmarked: string[] = []):
       manDays: 7,
       holidays: 0,
       pending: 2850,
+      unpaidCompany: 0,
       ...over,
     },
     unmarkedDates: unmarked,
@@ -56,5 +57,11 @@ describe("WeekCard (full)", () => {
       "href",
       "/site/payments?tab=salary"
     );
+  });
+
+  it("F5: is not 'All paid' while company pay is unpaid", () => {
+    render(<WeekCard week={week({ pending: 0, unpaidCompany: 1000 })} compact onExpand={() => {}} />);
+    expect(screen.queryByText("All paid")).toBeNull();
+    expect(screen.getByText("Not settled")).toBeInTheDocument();
   });
 });
