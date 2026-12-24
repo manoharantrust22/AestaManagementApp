@@ -109,6 +109,12 @@ const aiPurchaseItemSchema = z.object({
   gst_rate: optionalCoerceNumber,
   /** Standard pack/can size for packaged goods, e.g. "5L can", "20kg bag". */
   pack_size: optionalTrimmedString,
+  /** Model code + size/design/colour, saved as the brand's variant name. */
+  variant: optionalTrimmedString,
+  /** True when unit_price includes GST. */
+  price_includes_gst: z.boolean().optional().nullable(),
+  /** Short note saved with the price, e.g. "List ₹4,375 less 43%". */
+  notes: optionalTrimmedString,
 });
 
 /** Per-bill fields shared by the single-purchase and batch schemas. */
@@ -117,6 +123,11 @@ const aiPurchaseBodyShape = {
   invoice_no: optionalTrimmedString,
   purchase_date: isoDateOrNull,
   transport_cost: optionalCoerceNumber,
+  /**
+   * Insurance, packing & forwarding and similar bill-level charges. Together
+   * with transport_cost they are spread over the lines as a landed-cost share.
+   */
+  other_charges: optionalCoerceNumber,
   total_amount: coerceNumber.refine((n) => n > 0, "total_amount must be > 0"),
   items: z.array(aiPurchaseItemSchema).min(1, "At least one item is required"),
 };

@@ -37,6 +37,7 @@ import {
   Print as PrintIcon,
   TableChart as TableIcon,
   NotificationsActive as AlertIcon,
+  ReceiptLong as BillIcon,
 } from "@mui/icons-material";
 import {
   useMaterialPriceHistory,
@@ -173,8 +174,10 @@ export default function MaterialPriceIntelligenceTab({
     }, filteredInventory[0]);
   }, [filteredInventory]);
 
-  // Group recent prices by vendor for comparison
+  // One row per vendor + brand/variant (a vendor can quote several variants,
+  // e.g. two tile designs), each with its latest price record.
   const vendorPriceComparison = useMemo(() => {
+    const keyOf = (vendorId: string, brandId: string | null | undefined) => `${vendorId}|${brandId ?? ""}`;
     const vendorMap = new Map<string, {
       vendor: VendorInventoryWithDetails;
       latestHistory?: PriceHistoryWithDetails;
@@ -184,7 +187,7 @@ export default function MaterialPriceIntelligenceTab({
     // Add current vendor inventory
     filteredInventory.forEach((inv) => {
       if (inv.vendor?.name) {
-        vendorMap.set(inv.vendor_id, {
+        vendorMap.set(keyOf(inv.vendor_id, inv.brand_id), {
           vendor: inv,
           priceCount: 0,
         });
@@ -193,7 +196,7 @@ export default function MaterialPriceIntelligenceTab({
 
     // Count price history entries per vendor
     filteredHistory.forEach((record) => {
-      const entry = vendorMap.get(record.vendor_id);
+      const entry = vendorMap.get(keyOf(record.vendor_id, record.brand_id));
       if (entry) {
         entry.priceCount++;
         if (!entry.latestHistory) {
@@ -562,7 +565,7 @@ export default function MaterialPriceIntelligenceTab({
                 <TableCell>Brand</TableCell>
                 <TableCell align="right">Base Price</TableCell>
                 <TableCell align="right">Landed Cost</TableCell>
-                <TableCell>Last Updated</TableCell>
+                <TableCell>Price as of</TableCell>
                 <TableCell align="center">History</TableCell>
               </TableRow>
             </TableHead>
@@ -586,6 +589,11 @@ export default function MaterialPriceIntelligenceTab({
                         <Typography variant="body2" fontWeight={isBest ? 600 : 400}>
                           {vendor.vendor?.name}
                         </Typography>
+                        {(vendor.price_source === "quotation" || vendor.price_source === "enquiry") ? (
+                          <Chip label="Quoted" size="small" color="info" variant="outlined" />
+                        ) : vendor.price_source === "bill" || vendor.price_source === "purchase" ? (
+                          <Chip label="Billed" size="small" color="success" variant="outlined" />
+                        ) : null}
                       </Box>
                     </TableCell>
                     <TableCell>
@@ -625,9 +633,31 @@ export default function MaterialPriceIntelligenceTab({
                       </Typography>
                     </TableCell>
                     <TableCell>
-                      <Typography variant="caption" color="text.secondary">
-                        {getRelativeTime(vendor.last_price_update)}
-                      </Typography>
+                      {latestHistory?.recorded_date ? (
+                        <Stack direction="row" spacing={0.5} alignItems="center">
+                          <Typography variant="caption" color="text.secondary">
+                            {new Date(latestHistory.recorded_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                          </Typography>
+                          {latestHistory.bill_url && (
+                            <Tooltip title={latestHistory.bill_number ? `Open bill ${latestHistory.bill_number}` : "Open bill"}>
+                              <Box
+                                component="a"
+                                href={latestHistory.bill_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label="Open bill"
+                                sx={{ display: "inline-flex", color: "primary.main" }}
+                              >
+                                <BillIcon sx={{ fontSize: 16 }} />
+                              </Box>
+                            </Tooltip>
+                          )}
+                        </Stack>
+                      ) : (
+                        <Typography variant="caption" color="text.secondary">
+                          {getRelativeTime(vendor.last_price_update)}
+                        </Typography>
+                      )}
                     </TableCell>
                     <TableCell align="center">
                       {priceCount > 0 ? (

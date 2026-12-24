@@ -22,6 +22,8 @@ import {
   IconButton,
   Tooltip,
   Stack,
+  Tab,
+  Tabs,
 } from "@mui/material";
 import {
   Search as SearchIcon,
@@ -42,6 +44,7 @@ import { useRouter } from "next/navigation";
 import PageHeader from "@/components/layout/PageHeader";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import RelatedPages from "@/components/layout/RelatedPages";
+import PriceCompareView from "@/components/materials/price-compare/PriceCompareView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import {
@@ -270,6 +273,30 @@ function VendorCard({
 
 // Main Page Component
 export default function MaterialSearchPage() {
+  const [tab, setTab] = useState<"compare" | "list">("compare");
+  return (
+    <Box>
+      <Breadcrumbs />
+
+      <PageHeader
+        title="Price Comparison"
+        subtitle="Which dealer, brand and variant is cheapest, from your bills and quotations"
+      />
+
+      <RelatedPages />
+
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: 1, borderColor: "divider" }}>
+        <Tab value="compare" label="Compare dealers" />
+        <Tab value="list" label="Vendor price list" />
+      </Tabs>
+
+      {tab === "compare" ? <PriceCompareView /> : <VendorPriceList />}
+    </Box>
+  );
+}
+
+// One material at a time, from the vendor price list (vendor_inventory).
+function VendorPriceList() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [selectedMaterial, setSelectedMaterial] =
@@ -365,15 +392,6 @@ export default function MaterialSearchPage() {
 
   return (
     <Box>
-      <Breadcrumbs />
-
-      <PageHeader
-        title="Price Comparison"
-        subtitle="Search materials and compare vendor prices across suppliers"
-      />
-
-      <RelatedPages />
-
       <Grid container spacing={3}>
         {/* Search & Filters Panel */}
         <Grid size={{ xs: 12, md: 4 }}>

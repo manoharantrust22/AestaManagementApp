@@ -53,6 +53,10 @@ import {
   isLargeWeightVariance,
   WEIGHT_VARIANCE_WARN_PCT,
 } from "@/lib/weightCalculation";
+import {
+  getDeliveryEntryError,
+  localDateString,
+} from "@/lib/materials/pastDelivery";
 
 interface RecordAndVerifyDeliveryDialogProps {
   open: boolean;
@@ -119,8 +123,14 @@ export default function RecordAndVerifyDeliveryDialog({
   // TMT bills are gross/inclusive of GST by default.
   const [billIncludesGst, setBillIncludesGst] = useState(true);
 
-  // Photos (required for unified flow)
+  // Photos (required, except for a past delivery recorded late)
   const [photos, setPhotos] = useState<UploadedFile[]>([]);
+  const [isPastEntry, setIsPastEntry] = useState(false);
+  const [pastEntryReason, setPastEntryReason] = useState("");
+  const photoMissing =
+    photos.length === 0 &&
+    !isPastEntry &&
+    process.env.NODE_ENV === "production";
 
   // Inspection checklist
   const [inspectionChecklist, setInspectionChecklist] =
@@ -200,6 +210,8 @@ export default function RecordAndVerifyDeliveryDialog({
     setNotes("");
     setError("");
     setPhotos([]);
+    setIsPastEntry(false);
+    setPastEntryReason("");
     setEditRate(false);
     setBillTotal("");
     setBillIncludesGst(true);
@@ -350,6 +362,18 @@ export default function RecordAndVerifyDeliveryDialog({
     [weightVariances]
   );
 
+  // The date is prefilled with the order date, so clear it for a past delivery:
+  // the real date has to be typed in.
+  const handlePastEntryToggle = (checked: boolean) => {
+    setIsPastEntry(checked);
+    setError("");
+    setDeliveryDate(
+      checked
+        ? ""
+        : purchaseOrder?.order_date || new Date().toISOString().split("T")[0]
+    );
+  };
+
   const handlePhotoUpload = useCallback((file: UploadedFile) => {
     setPhotos((prev) => [...prev, file]);
   }, []);
@@ -368,9 +392,17 @@ export default function RecordAndVerifyDeliveryDialog({
     if (!purchaseOrder) return;
     if (submitInFlightRef.current || recordAndVerify.isPending) return;
 
-    // Validate photos (optional in dev mode for testing)
-    if (photos.length === 0 && process.env.NODE_ENV === "production") {
-      setError("Please upload at least one photo of the delivered materials");
+    // Validate photo / past-entry rules (photo optional in dev mode for testing)
+    const entryError = getDeliveryEntryError({
+      photoCount: photos.length,
+      isPastEntry,
+      reason: pastEntryReason,
+      deliveryDate,
+      today: localDateString(),
+      isProduction: process.env.NODE_ENV === "production",
+    });
+    if (entryError) {
+      setError(entryError);
       return;
     }
 
@@ -423,6 +455,8 @@ export default function RecordAndVerifyDeliveryDialog({
         driver_name: driverName || undefined,
         driver_phone: driverPhone || undefined,
         photos: photos.map((p) => p.url),
+        is_past_entry: isPastEntry,
+        past_entry_reason: isPastEntry ? pastEntryReason : undefined,
         notes: notes || undefined,
         items: items
           .filter((item) => item.received_qty > 0)
@@ -520,7 +554,33 @@ export default function RecordAndVerifyDeliveryDialog({
         )}
 
         <Grid container spacing={2}>
-          {/* Photos Section - Required and Prominent */}
+          {/* Past delivery: recorded late, no photo to show */}
+          <Grid size={12}>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={isPastEntry}
+                  onChange={(e) => handlePastEntryToggle(e.target.checked)}
+                />
+              }
+              label="Past delivery, no photo available"
+            />
+            <Collapse in={isPastEntry} unmountOnExit>
+              <TextField
+                fullWidth
+                required
+                size="small"
+                label="Why is there no photo?"
+                placeholder="e.g. Material already used, photo was not taken"
+                value={pastEntryReason}
+                onChange={(e) => setPastEntryReason(e.target.value)}
+                helperText="Saved with the delivery as a past entry. Also enter the actual delivery date below."
+                sx={{ mt: 1 }}
+              />
+            </Collapse>
+          </Grid>
+
+          {/* Photos Section - Prominent; required unless this is a past entry */}
           <Grid size={12}>
             <Paper
               variant="outlined"
@@ -532,15 +592,16 @@ export default function RecordAndVerifyDeliveryDialog({
                 sx={{ mb: 1, display: "flex", alignItems: "center", gap: 1 }}
               >
                 <CameraIcon color="primary" />
-                Delivery Photos (Required)
+                Delivery Photos ({isPastEntry ? "Optional" : "Required"})
               </Typography>
               <Typography
                 variant="caption"
                 color="text.secondary"
                 sx={{ display: "block", mb: 2 }}
               >
-                Upload photos of delivered materials for verification. At least
-                one photo is required.
+                {isPastEntry
+                  ? "Add a photo if you have one. You can save without it."
+                  : "Upload photos of delivered materials for verification. At least one photo is required."}
               </Typography>
 
               <Box sx={{ mb: 2 }}>
@@ -601,7 +662,7 @@ export default function RecordAndVerifyDeliveryDialog({
                 </Box>
               )}
 
-              {photos.length === 0 && (
+              {photos.length === 0 && !isPastEntry && (
                 <Alert severity="info" sx={{ mt: 1 }}>
                   Upload at least one photo to proceed
                 </Alert>
@@ -618,6 +679,9 @@ export default function RecordAndVerifyDeliveryDialog({
               value={deliveryDate}
               onChange={(e) => setDeliveryDate(e.target.value)}
               slotProps={{ inputLabel: { shrink: true } }}
+              helperText={
+                isPastEntry ? "The day the material reached the site" : undefined
+              }
               required
             />
           </Grid>
@@ -703,76 +767,78 @@ export default function RecordAndVerifyDeliveryDialog({
             </Collapse>
           </Grid>
 
-          {/* Inspection Checklist */}
-          <Grid size={12}>
-            <Paper variant="outlined" sx={{ p: 2 }}>
-              <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>
-                Quick Inspection Checklist
-              </Typography>
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={inspectionChecklist.qualityOk}
-                      onChange={(e) =>
-                        setInspectionChecklist((prev) => ({
-                          ...prev,
-                          qualityOk: e.target.checked,
-                        }))
-                      }
-                      color="success"
-                    />
-                  }
-                  label="Quality OK"
-                />
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={inspectionChecklist.quantityMatches}
-                      onChange={(e) =>
-                        setInspectionChecklist((prev) => ({
-                          ...prev,
-                          quantityMatches: e.target.checked,
-                        }))
-                      }
-                      color="success"
-                    />
-                  }
-                  label="Quantity Matches"
-                />
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={inspectionChecklist.noDamage}
-                      onChange={(e) =>
-                        setInspectionChecklist((prev) => ({
-                          ...prev,
-                          noDamage: e.target.checked,
-                        }))
-                      }
-                      color="success"
-                    />
-                  }
-                  label="No Damage"
-                />
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={inspectionChecklist.specsCorrect}
-                      onChange={(e) =>
-                        setInspectionChecklist((prev) => ({
-                          ...prev,
-                          specsCorrect: e.target.checked,
-                        }))
-                      }
-                      color="success"
-                    />
-                  }
-                  label="Specs Correct"
-                />
-              </Box>
-            </Paper>
-          </Grid>
+          {/* Inspection Checklist - nobody is inspecting a past delivery now */}
+          {!isPastEntry && (
+            <Grid size={12}>
+              <Paper variant="outlined" sx={{ p: 2 }}>
+                <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>
+                  Quick Inspection Checklist
+                </Typography>
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={inspectionChecklist.qualityOk}
+                        onChange={(e) =>
+                          setInspectionChecklist((prev) => ({
+                            ...prev,
+                            qualityOk: e.target.checked,
+                          }))
+                        }
+                        color="success"
+                      />
+                    }
+                    label="Quality OK"
+                  />
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={inspectionChecklist.quantityMatches}
+                        onChange={(e) =>
+                          setInspectionChecklist((prev) => ({
+                            ...prev,
+                            quantityMatches: e.target.checked,
+                          }))
+                        }
+                        color="success"
+                      />
+                    }
+                    label="Quantity Matches"
+                  />
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={inspectionChecklist.noDamage}
+                        onChange={(e) =>
+                          setInspectionChecklist((prev) => ({
+                            ...prev,
+                            noDamage: e.target.checked,
+                          }))
+                        }
+                        color="success"
+                      />
+                    }
+                    label="No Damage"
+                  />
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={inspectionChecklist.specsCorrect}
+                        onChange={(e) =>
+                          setInspectionChecklist((prev) => ({
+                            ...prev,
+                            specsCorrect: e.target.checked,
+                          }))
+                        }
+                        color="success"
+                      />
+                    }
+                    label="Specs Correct"
+                  />
+                </Box>
+              </Paper>
+            </Grid>
+          )}
 
           {/* Batch delivery context banner */}
           {purchaseOrder.status === 'partial_delivered' && (
@@ -1301,7 +1367,7 @@ export default function RecordAndVerifyDeliveryDialog({
             color="warning"
             startIcon={<WarningIcon />}
             onClick={() => handleSubmit(true)}
-            disabled={isSubmitting || (photos.length === 0 && process.env.NODE_ENV === "production")}
+            disabled={isSubmitting || photoMissing}
           >
             {isSubmitting ? "Saving..." : "Flag for Review"}
           </Button>
@@ -1314,7 +1380,7 @@ export default function RecordAndVerifyDeliveryDialog({
           onClick={() => handleSubmit(false)}
           disabled={
             isSubmitting ||
-            (photos.length === 0 && process.env.NODE_ENV === "production") ||
+            photoMissing ||
             items.every((i) => i.received_qty === 0)
           }
         >

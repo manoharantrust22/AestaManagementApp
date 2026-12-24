@@ -1755,8 +1755,11 @@ export interface RecordAndVerifyDeliveryFormData {
   vehicle_number?: string;
   driver_name?: string;
   driver_phone?: string;
-  // Photos are now required (minimum 1) - serves dual purpose of delivery & verification
+  // At least 1 required (delivery + verification), unless is_past_entry is set
   photos: string[];
+  // Delivery recorded late with no photo; needs a reason and a date before today
+  is_past_entry?: boolean;
+  past_entry_reason?: string;
   notes?: string;
   items: DeliveryItemFormData[];
   // Inspection checklist - optional tracking of what was verified

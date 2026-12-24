@@ -80,6 +80,7 @@ export default function PreviewTable({ preview, summary, onPatch, selectedDate }
     unit: string;
     unitPrice: number;
     brand: string | null;
+    variantName: string | null;
   }) => {
     if (editingIndex === null) return;
     onPatch((prev) => ({
@@ -94,6 +95,7 @@ export default function PreviewTable({ preview, summary, onPatch, selectedDate }
               unit: patch.unit,
               unitPrice: patch.unitPrice,
               rawBrand: patch.brand,
+              variantName: patch.variantName,
               totalPrice:
                 patch.quantity != null && Number.isFinite(patch.unitPrice)
                   ? patch.quantity * patch.unitPrice
@@ -204,14 +206,19 @@ export default function PreviewTable({ preview, summary, onPatch, selectedDate }
                   <TableCell>
                     <Stack spacing={0.25}>
                       <Typography variant="body2">{displayName(row)}</Typography>
-                      {row.rawCategoryHint ? (
+                      {row.rawCategoryHint || row.rawBrand ? (
                         <Typography variant="caption" color="text.secondary">
-                          {row.rawCategoryHint}
-                          {row.rawBrand ? ` · ${row.rawBrand}` : ""}
+                          {[row.rawCategoryHint, row.rawBrand].filter(Boolean).join(" · ")}
                         </Typography>
-                      ) : row.rawBrand ? (
+                      ) : null}
+                      {row.variantName ? (
+                        <Typography variant="caption" color="primary.main">
+                          {row.variantName}
+                        </Typography>
+                      ) : null}
+                      {row.notes || row.priceIncludesGst ? (
                         <Typography variant="caption" color="text.secondary">
-                          {row.rawBrand}
+                          {[row.notes, row.priceIncludesGst ? "Rate incl. GST" : null].filter(Boolean).join(" · ")}
                         </Typography>
                       ) : null}
                       {row.warnings.length > 0 ? (

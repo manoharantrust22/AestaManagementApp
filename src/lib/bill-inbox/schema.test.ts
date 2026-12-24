@@ -3,9 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   billExtractionSchema,
   extractionWarnings,
+  isPipeLine,
   normalizeGstin,
   normalizeInvoiceNo,
+  priceSourceForDocKind,
+  spreadCharges,
   toPurchaseOutput,
+  variantLabel,
 } from "./schema";
 
 const base = {
@@ -113,5 +117,160 @@ describe("normalizers", () => {
     expect(normalizeInvoiceNo("Invoice No: 5198/26-27")).toBe("5198/26-27");
     expect(normalizeInvoiceNo("C06615")).toBe("c06615");
     expect(normalizeInvoiceNo("  ")).toBeNull();
+  });
+});
+
+describe("price book fields", () => {
+  // L.R. Agency quotation, line 1: MRP 4,375 ex-tax, 43% discount, 9 nos, line 22,443.75.
+  const lrAgency = {
+    ...base,
+    doc_kind: "quotation",
+    total_amount: 79720,
+    items: [
+      {
+        name: "EWC S-Trap",
+        brand: "Parryware",
+        model_code: "C02974H",
+        variant: "Ivory",
+        quantity: 9,
+        unit: "nos",
+        unit_price: null,
+        list_rate: 4375,
+        discount_pct: 43,
+        line_total: 22443.75,
+        rate_includes_gst: false,
+        gst_rate: 18,
+      },
+    ],
+  };
+
+  it("reaches the net rate from list rate less discount", () => {
+    const out = toPurchaseOutput(billExtractionSchema.parse(lrAgency));
+    expect(out.items[0].unit_price).toBe(2493.75);
+    expect(out.items[0].notes).toBe("List ₹4,375 less 43%");
+    expect(out.items[0].price_includes_gst).toBe(false);
+  });
+
+  it("keeps the model code and the variant together", () => {
+    const out = toPurchaseOutput(billExtractionSchema.parse(lrAgency));
+    expect(out.items[0].variant).toBe("C02974H · Ivory");
+    expect(out.items[0].brand).toBe("Parryware");
+  });
+
+  it("keeps a tile's size and design as its variant", () => {
+    const tile = billExtractionSchema.parse({
+      ...base,
+      items: [
+        {
+          name: "Vitrified Floor Tile",
+          brand: "Icon Granito",
+          variant: "600x1200 mm · 8 mm · Endless Fen Grey · Express Polished",
+          quantity: 210,
+          unit: "box",
+          unit_price: 1011.38,
+          line_total: 212389.8,
+        },
+      ],
+    });
+    expect(toPurchaseOutput(tile).items[0].variant).toBe("600x1200 mm · 8 mm · Endless Fen Grey · Express Polished");
+  });
+
+  it("does not repeat a model code the variant already contains", () => {
+    expect(variantLabel({ model_code: "C02974H", variant: "C02974H Ivory" })).toBe("C02974H Ivory");
+    expect(variantLabel({ model_code: null, variant: null })).toBeNull();
+  });
+
+  it("files offers as quoted prices and sales as billed prices", () => {
+    expect(priceSourceForDocKind("quotation")).toBe("quotation");
+    expect(priceSourceForDocKind("estimate")).toBe("quotation");
+    expect(priceSourceForDocKind("tax_invoice")).toBe("bill");
+    expect(priceSourceForDocKind("cash_bill")).toBe("bill");
+    expect(priceSourceForDocKind("unknown")).toBe("bill");
+  });
+
+  it("reads a GST-inclusive flag and other charges", () => {
+    const x = billExtractionSchema.parse({
+      ...base,
+      other_charges: "2,336.29",
+      items: [{ name: "Tape", quantity: 5, unit: "nos", unit_price: 12, rate_includes_gst: "true" }],
+    });
+    expect(x.other_charges).toBe(2336.29);
+    expect(x.items[0].rate_includes_gst).toBe(true);
+    expect(toPurchaseOutput(x).items[0].price_includes_gst).toBe(true);
+  });
+
+  it("gives lines without a brand the document's brand", () => {
+    // Sri Ramesh 16987: a Parryware list where some lines print no brand.
+    const x = billExtractionSchema.parse({
+      ...base,
+      document_brand: "Parryware",
+      items: [
+        { name: "UPVC Elbow 45° 1 inch", brand: null, quantity: 80, unit: "nos", unit_price: 14.5 },
+        { name: "Brass Ball Valve 1 inch", brand: "Zoloto", quantity: 20, unit: "nos", unit_price: 845 },
+      ],
+    });
+    const out = toPurchaseOutput(x);
+    expect(out.items[0].brand).toBe("Parryware");
+    expect(out.items[1].brand).toBe("Zoloto");
+  });
+
+  it("keeps another rate basis in the price note", () => {
+    const x = billExtractionSchema.parse({
+      ...base,
+      items: [
+        {
+          name: "Vitrified Tile 600x600 mm",
+          quantity: 35,
+          unit: "box",
+          unit_price: 697.5,
+          list_rate: 775,
+          discount_pct: 10,
+          rate_basis: "₹484.38 per sqm · 4 pcs = 1.44 sqm per box",
+        },
+      ],
+    });
+    expect(toPurchaseOutput(x).items[0].notes).toBe("List ₹775 less 10%; ₹484.38 per sqm · 4 pcs = 1.44 sqm per box");
+  });
+});
+
+describe("pipes and landed charges", () => {
+  it("re-prices a pipe sold per pipe as per metre at the 3 m standard length", () => {
+    const x = billExtractionSchema.parse({
+      ...base,
+      items: [{ name: "PVC Pipe 2 inch", quantity: 4, unit: "nos", unit_price: 245 }],
+    });
+    const out = toPurchaseOutput(x).items[0];
+    expect(out).toMatchObject({ unit: "rmt", quantity: 12, unit_price: 81.67 });
+    expect(out.notes).toBe("₹245 per pipe, taken as 3 m (10 ft) standard length");
+  });
+
+  it("uses the printed pipe length when there is one", () => {
+    const x = billExtractionSchema.parse({
+      ...base,
+      items: [{ name: "SWR Pipe 110 mm", quantity: 2, unit: "nos", unit_price: 1450, pipe_length_m: 6 }],
+    });
+    expect(toPurchaseOutput(x).items[0]).toMatchObject({ unit: "rmt", quantity: 12, unit_price: 241.67 });
+  });
+
+  it("leaves fittings and pipes already priced by length alone", () => {
+    expect(isPipeLine("CPVC Pipe 1 inch")).toBe(true);
+    expect(isPipeLine("PVC Conduit Pipe 25 mm")).toBe(true);
+    expect(isPipeLine("Pipe Clamp 1 inch")).toBe(false);
+    expect(isPipeLine("CPVC Elbow 90° 1 inch")).toBe(false);
+    const x = billExtractionSchema.parse({
+      ...base,
+      items: [{ name: "CPVC Pipe 1 inch", quantity: 30, unit: "rmt", unit_price: 95 }],
+    });
+    expect(toPurchaseOutput(x).items[0]).toMatchObject({ unit: "rmt", quantity: 30, unit_price: 95 });
+  });
+
+  it("spreads freight, insurance and packing over the lines by value", () => {
+    expect(spreadCharges([{ quantity: 10, unit_price: 100 }, { quantity: 5, unit_price: 200 }], 300)).toEqual([15, 30]);
+    expect(spreadCharges([{ quantity: 10, unit_price: 100 }], null)).toEqual([0]);
+  });
+
+  it("passes other charges through to the purchase", () => {
+    const x = billExtractionSchema.parse({ ...base, other_charges: 2336.29 });
+    expect(toPurchaseOutput(x).other_charges).toBe(2336.29);
   });
 });

@@ -23,7 +23,7 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { useSelectedSite } from "@/contexts/SiteContext";
+import { useSelectedSite, useSitesData } from "@/contexts/SiteContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { hasEditPermission } from "@/lib/permissions";
 import { weekStartStr } from "@/lib/utils/weekUtils";
@@ -51,6 +51,7 @@ export default function AttendanceV2Page() {
   const pathname = usePathname();
   const params = useSearchParams();
   const { selectedSite } = useSelectedSite();
+  const { loading: sitesLoading, isInitialized: sitesReady } = useSitesData();
   const { userProfile } = useAuth();
   const canEdit = hasEditPermission(userProfile?.role);
   const civilCategoryId = useCivilCategoryId(selectedSite?.id);
@@ -91,9 +92,14 @@ export default function AttendanceV2Page() {
   const mark = (date: string, mode: MarkMode) => setDrawer({ date, mode });
 
   if (!selectedSite) {
+    // After a reload the site list arrives a few seconds after the page;
+    // don't tell the user to pick a site they already picked.
+    const stillLoading = sitesLoading || !sitesReady;
     return (
       <Box sx={{ p: 3 }}>
-        <Typography color="text.secondary">Pick a site to see its attendance.</Typography>
+        <Typography color="text.secondary">
+          {stillLoading ? "Loading sites…" : "Pick a site to see its attendance."}
+        </Typography>
       </Box>
     );
   }

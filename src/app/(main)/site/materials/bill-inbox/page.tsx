@@ -7,6 +7,10 @@
  * uploaded in the background (works with no signal), read by the server, and
  * waits here until someone checks it and saves it as a purchase. Unknown shop
  * names can be added later by anyone; every such fill goes to the review queue.
+ *
+ * "Prices only" scope: bills and quotations that belong to no site are kept as
+ * price references (vendor / brand / variant / net rate) for the price book,
+ * never as purchases. Open with ?scope=prices, or with no site selected.
  * See docs/analysis/procurement-gap-analysis.md section 6 and 8.
  */
 
@@ -31,6 +35,8 @@ import {
   Stack,
   Tab,
   Tabs,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
 import {
@@ -56,6 +62,8 @@ import {
 import { DOC_KIND_LABEL } from "@/lib/bill-inbox/schema";
 import {
   billFileUrl,
+  PRICES_ONLY_SCOPE,
+  scopeSiteId,
   usePurchaseDocuments,
   useReadBill,
   useUpdateBill,
@@ -82,7 +90,15 @@ const STUCK_MS = 3 * 60 * 1000;
 export default function BillInboxPage() {
   const { userProfile } = useAuth();
   const { selectedSite } = useSelectedSite();
-  const siteId = selectedSite?.id ?? null;
+  const selectedSiteId = selectedSite?.id ?? null;
+  const [pricesOnly, setPricesOnly] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("scope") === "prices") setPricesOnly(true);
+  }, []);
+  // No site selected: the only place a bill can go is the price book.
+  const scope = pricesOnly || !selectedSiteId ? PRICES_ONLY_SCOPE : selectedSiteId;
+  const isPricesScope = scope === PRICES_ONLY_SCOPE;
+  const uploadSiteId = scopeSiteId(scope);
 
   const [tab, setTab] = useState<BillInboxTab>("to_check");
   const [queue, setQueue] = useState<QueuedBill[]>([]);
@@ -94,8 +110,8 @@ export default function BillInboxPage() {
   const cameraRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
 
-  const { data: docs = [], isLoading, error } = usePurchaseDocuments(siteId, tab);
-  const { data: toCheck = [] } = usePurchaseDocuments(siteId, "to_check");
+  const { data: docs = [], isLoading, error } = usePurchaseDocuments(scope, tab);
+  const { data: toCheck = [] } = usePurchaseDocuments(scope, "to_check");
   const readBill = useReadBill();
 
   useEffect(() => subscribeQueue(setQueue), []);
@@ -122,12 +138,12 @@ export default function BillInboxPage() {
     }
   }, [toCheck, userProfile?.id]);
 
-  const myQueue = useMemo(() => queue.filter((q) => q.siteId === siteId), [queue, siteId]);
+  const myQueue = useMemo(() => queue.filter((q) => q.siteId === uploadSiteId), [queue, uploadSiteId]);
   const otherSiteQueue = queue.length - myQueue.length;
 
   const onFiles = async (list: FileList | null) => {
     if (!list || list.length === 0) return;
-    const { queued, refused } = await enqueueBills(Array.from(list), siteId);
+    const { queued, refused } = await enqueueBills(Array.from(list), uploadSiteId);
     if (cameraRef.current) cameraRef.current.value = "";
     if (uploadRef.current) uploadRef.current.value = "";
     const parts: string[] = [];
@@ -135,14 +151,6 @@ export default function BillInboxPage() {
     if (refused.length > 0) parts.push(`Not added: ${refused.join("; ")}`);
     setToast(parts.join(" "));
   };
-
-  if (!siteId) {
-    return (
-      <Box sx={{ maxWidth: 960, mx: "auto", p: 2 }}>
-        <Alert severity="warning">Pick a site from the menu to capture bills.</Alert>
-      </Box>
-    );
-  }
 
   return (
     <Box sx={{ maxWidth: 960, mx: "auto", pb: 4 }}>
@@ -153,10 +161,27 @@ export default function BillInboxPage() {
             Bill Inbox
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Snap the bill now. Check and save it later, from here or the office.
+            {isPricesScope
+              ? "Bills and quotations kept as price references: which brand and variant, from which shop, at what rate."
+              : "Snap the bill now. Check and save it later, from here or the office."}
           </Typography>
         </Box>
       </Stack>
+
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        value={isPricesScope ? "prices" : "site"}
+        onChange={(_, v: "site" | "prices" | null) => v && setPricesOnly(v === "prices")}
+        sx={{ mb: 2 }}
+      >
+        <ToggleButton value="site" disabled={!selectedSiteId} sx={{ textTransform: "none" }}>
+          {selectedSite?.name ? `Site: ${selectedSite.name}` : "No site selected"}
+        </ToggleButton>
+        <ToggleButton value="prices" sx={{ textTransform: "none" }}>
+          Prices only (no site)
+        </ToggleButton>
+      </ToggleButtonGroup>
 
       {/* Capture */}
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mb: 2 }}>
@@ -244,7 +269,11 @@ export default function BillInboxPage() {
         </Box>
       ) : docs.length === 0 ? (
         <Alert severity={tab === "to_check" ? "success" : "info"}>
-          {tab === "to_check" ? "Nothing to check. Snap a bill when you buy something." : "No bills here yet."}
+          {tab === "to_check"
+            ? isPricesScope
+              ? "Nothing to check. Upload bills or quotations to add their prices."
+              : "Nothing to check. Snap a bill when you buy something."
+            : "No bills here yet."}
         </Alert>
       ) : (
         <Stack spacing={1}>
@@ -329,6 +358,9 @@ function BillCard({
                 icon={doc.status === "extracting" && !stuck ? <CircularProgress size={12} sx={{ ml: 0.5 }} /> : undefined}
               />
               {doc.duplicate_of_id && <Chip size="small" color="warning" variant="outlined" label="Possible duplicate" />}
+              {doc.status === "confirmed" && !doc.purchase_expense_id && (
+                <Chip size="small" variant="outlined" label="Prices only" />
+              )}
             </Stack>
             <Typography variant="body2" color="text.secondary" noWrap>
               {[

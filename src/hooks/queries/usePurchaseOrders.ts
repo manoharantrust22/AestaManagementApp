@@ -25,6 +25,11 @@ import type {
   RecordAndVerifyDeliveryFormData,
   DeliveryDiscrepancy,
 } from "@/types/material.types";
+import {
+  buildDeliveryNotes,
+  getDeliveryEntryError,
+  localDateString,
+} from "@/lib/materials/pastDelivery";
 // Note: Stock creation is handled by DB trigger "trg_update_stock_on_delivery"
 // Do NOT import createStockFromDeliveryItems here to avoid duplicate stock entries
 
@@ -2689,7 +2694,8 @@ export function useRecordDelivery() {
  * Key differences from useRecordDelivery:
  * - Sets verification_status to "verified" (or "disputed" if hasIssues)
  * - Creates stock inventory immediately (no separate verification step needed)
- * - Requires at least one photo (serves dual purpose)
+ * - Requires at least one photo (serves dual purpose), unless it is a past
+ *   entry with a reason (see lib/materials/pastDelivery)
  */
 export function useRecordAndVerifyDelivery() {
   const queryClient = useQueryClient();
@@ -2701,10 +2707,23 @@ export function useRecordAndVerifyDelivery() {
       // Ensure fresh session before mutation
       await ensureFreshSession();
 
-      // Validate photos (required for unified flow, optional in dev for testing)
-      if ((!data.photos || data.photos.length === 0) && process.env.NODE_ENV === "production") {
-        throw new Error("At least one photo is required for Record & Verify");
-      }
+      // Photo required unless this is a past entry with a reason (optional in dev)
+      const photoUrls = data.photos ?? [];
+      const entryError = getDeliveryEntryError({
+        photoCount: photoUrls.length,
+        isPastEntry: data.is_past_entry,
+        reason: data.past_entry_reason,
+        deliveryDate: data.delivery_date,
+        today: localDateString(),
+        isProduction: process.env.NODE_ENV === "production",
+      });
+      if (entryError) throw new Error(entryError);
+      const deliveryNotes = buildDeliveryNotes({
+        isPastEntry: data.is_past_entry,
+        photoCount: photoUrls.length,
+        reason: data.past_entry_reason,
+        notes: data.notes,
+      });
 
       // Guard: never create a delivery with no positively-received line. The
       // dialog filters out 0-qty lines, so an all-zero submit arrives here as an
@@ -2801,12 +2820,12 @@ export function useRecordAndVerifyDelivery() {
         verification_status: verificationStatus,
         requires_verification: false, // Already verified
         // Recording fields
-        delivery_photos: data.photos.length > 0 ? data.photos : null,
+        delivery_photos: photoUrls.length > 0 ? photoUrls : null,
         recorded_by: authUserId,  // References auth.users(id)
         recorded_at: now,
         // Verification fields (set simultaneously)
-        verification_photos: data.photos, // Same photos serve both purposes
-        verification_notes: data.notes || null,
+        verification_photos: photoUrls.length > 0 ? photoUrls : null, // Same photos serve both purposes
+        verification_notes: deliveryNotes || null,
         engineer_verified_by: publicUserId,  // References public.users(id)
         engineer_verified_at: now,
         discrepancies: data.issues && data.issues.length > 0 ? JSON.stringify(data.issues) : null,
@@ -2817,7 +2836,7 @@ export function useRecordAndVerifyDelivery() {
         vehicle_number: data.vehicle_number || null,
         driver_name: data.driver_name || null,
         driver_phone: data.driver_phone || null,
-        notes: data.notes || null,
+        notes: deliveryNotes || null,
         // Yellow-bill capture (weight-based / TMT): gross bill total + GST treatment
         bill_total: data.bill_total != null ? data.bill_total : null,
         bill_includes_gst: data.bill_includes_gst != null ? data.bill_includes_gst : null,

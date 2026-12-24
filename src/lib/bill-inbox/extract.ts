@@ -6,6 +6,8 @@
  * printed headers lie ("Quotation" that is a sale), totals are bargained down
  * through discount / round-off, rates can be per sqft while qty is in sheets,
  * fractions like "11/2" mean 1½, and some estimates have no shop name at all.
+ * For the price book, rates are read NET of line discount and excluding GST,
+ * and the model code and size/design are kept as the item's variant.
  */
 
 import { GEMINI_MODEL, getGemini } from "@/lib/ai/gemini";
@@ -38,20 +40,29 @@ Header:
 - round_off: the round-off amount, signed (-0.38 if it reduces the total).
 - tax_amount: total CGST+SGST+IGST if printed.
 - transport_cost: freight / transport / unloading / loading charges printed on THIS bill, else null.
+- other_charges: insurance, packing & forwarding and similar non-item charges, summed, else null (common on tile invoices from Morbi, Gujarat; local shop bills rarely have them).
+- document_brand: when the whole document is for one brand (a dealer's single-brand quotation such as a Parryware list, or a maker's own invoice) give that brand, else null.
 - total_amount: the final amount payable (grand total / net amount) exactly as printed.
 
 items (one per bill line, top to bottom; skip totals, tax and discount lines):
 - name: a clear English material name without the brand, e.g. "CPVC Elbow 90° 1 inch". Read fraction notation: "11/2" is 1½, "21/2" is 2½, "3/4" is ¾.
 - raw_text: the line exactly as printed.
 - local_name: original Tamil text if present, else null.
-- brand: brand if printed in the line (e.g. "Parryware", "Avon", "Asian Paints"), else null.
+- brand: brand if printed in the line or clearly the seller's own make (e.g. "Parryware", "Avon", "Asian Paints"; a tile maker's invoice is that maker's brand), else null.
+- model_code: the maker's product/model code if printed, e.g. "C02974H", else null.
+- variant: what tells this item apart from its siblings: size, thickness, design/series name, colour, finish, grade or material, joined with " · ", e.g. "600x1200 mm · 8 mm · Endless Fen Grey · Express Polished" or "Ivory" or "SS 304 · 6 mm". Do not repeat the brand or the model code. null if nothing.
 - category_hint: "Parent > Child", e.g. "Hardware > Pipes & Fittings", "Steel & Metals > Pipes", "Paints > Enamel", "Plywood & Boards > Plywood".
 - quantity: number of units bought, as a number.
 - unit: one of ${MATERIAL_UNITS.join(", ")}. "pcs", "no", "no.s" -> "nos"; "mtr", "m" -> "rmt"; "L", "ltr" -> "liter"; "SHT", "sheet" -> "nos"; "length" -> "nos"; weight with no unit on steel lines -> "kg".
-- unit_price: the price for ONE unit of "unit". If the bill prices per a different basis (e.g. plywood: 40 sheets at ₹74 per sqft on 1280 sqft), return the price per unit of "quantity" (line amount / quantity) and explain in reader_notes.
+- unit_price: the NET price actually charged for ONE unit of "unit": after any line discount, EXCLUDING GST. Bills often print an MRP or list rate and a "Disc. %"; apply the discount (e.g. rate 4,375 with 43% discount -> 2,493.75). If a rate column is "incl. of tax" use the excluding-tax rate when one is also printed. If only a GST-inclusive figure exists (most handwritten estimates and cash bills), return that and set rate_includes_gst to true. If the bill prices per a different basis (e.g. plywood: 40 sheets at ₹74 per sqft on 1280 sqft), return the price per unit of "quantity" (line amount / quantity) and explain in reader_notes.
+- list_rate: the printed rate before the line discount (MRP or list), excluding GST when printed that way, else null.
+- discount_pct: the line discount percent if printed, else null.
+- rate_includes_gst: true if unit_price includes GST, false if it excludes GST, null if unclear.
 - line_total: the printed line amount, after any line discount.
 - hsn_code, gst_rate (percent, e.g. 18): if printed per line or for the bill, else null.
 - pack_size: for cans/bags/bottles, e.g. "8L can", "20kg bag", else null. Quantity is the number of cans, not litres.
+- rate_basis: any other price basis or packing printed for the line that helps compare shops, e.g. tiles "₹62.40 per sqft · 4 pcs = 1.44 sqm per box", pipes "₹1,450 per 6 m length", steel "₹3,950 per bundle". null if none.
+- pipe_length_m: for a PIPE or CONDUIT line priced per length (one pipe), the length of one pipe in metres if printed ("6 m", "20 ft" -> 6.1, "10 ft" -> 3.05), else null. Keep quantity as the number of pipes and unit_price as the price of one pipe; the app converts it to a price per metre.
 
 confidence (0 to 1): how sure you are of the vendor, total, and item lines, and overall. Use low values for blurred, cut-off or handwritten parts you had to guess.
 reader_notes: one or two short sentences about anything unusual (different rate basis, second bill visible in the background, stamps such as "goods delivered" or "payment received", credit/due date). null if nothing.
@@ -77,6 +88,8 @@ const RESPONSE_SCHEMA = {
     round_off: numOrNull,
     tax_amount: numOrNull,
     transport_cost: numOrNull,
+    other_charges: numOrNull,
+    document_brand: strOrNull,
     total_amount: numOrNull,
     items: {
       type: "array",
@@ -95,6 +108,13 @@ const RESPONSE_SCHEMA = {
           hsn_code: strOrNull,
           gst_rate: numOrNull,
           pack_size: strOrNull,
+          model_code: strOrNull,
+          variant: strOrNull,
+          list_rate: numOrNull,
+          discount_pct: numOrNull,
+          rate_includes_gst: { type: ["boolean", "null"] },
+          rate_basis: strOrNull,
+          pipe_length_m: numOrNull,
         },
         required: ["name", "quantity", "unit", "unit_price", "line_total"],
       },

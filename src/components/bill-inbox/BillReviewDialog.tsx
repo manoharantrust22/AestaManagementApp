@@ -1,10 +1,12 @@
 "use client";
 
 /**
- * Check a bill the reader has read, fix what is wrong, and save it as a
- * purchase. Reuses the AI-ingestion preview (material matching, price
- * context, inline row edits) and its save path (ingest_purchase_atomic), so a
- * bill saved here lands exactly like an AI Quick Bill does today.
+ * Check a bill the reader has read, fix what is wrong, and save it either as a
+ * site purchase or as prices only (price book: vendor / brand / variant / net
+ * rate, nothing in expenses or stock). Reuses the AI-ingestion preview
+ * (material matching, price context, inline row edits) and its save path
+ * (ingest_purchase_atomic), so a bill saved here lands exactly like an AI
+ * Quick Bill does today. Quotations and estimates are saved as quoted prices.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -38,11 +40,17 @@ import {
   DOC_KINDS,
   DOC_KIND_LABEL,
   extractionWarnings,
+  priceSourceForDocKind,
   toPurchaseOutput,
   type BillDocKind,
 } from "@/lib/bill-inbox/schema";
 import { createClient } from "@/lib/supabase/client";
-import { billFileUrl, useMarkBillConfirmed, useUpdateBill } from "@/hooks/queries/usePurchaseDocuments";
+import {
+  billFileUrl,
+  useMarkBillConfirmed,
+  useRemoveBillPrices,
+  useUpdateBill,
+} from "@/hooks/queries/usePurchaseDocuments";
 import type { PurchaseDocument } from "@/types/bill-inbox.types";
 
 import VendorNameField, { useVendorOptions, type VendorOption } from "./VendorNameField";
@@ -65,6 +73,7 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
   const { data: vendors = [] } = useVendorOptions();
   const updateBill = useUpdateBill();
   const markConfirmed = useMarkBillConfirmed();
+  const removePrices = useRemoveBillPrices();
 
   const x = doc.extraction;
   const capturedDate = dayjs(doc.captured_at).format("YYYY-MM-DD");
@@ -75,12 +84,22 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
     doc.total_amount != null ? String(doc.total_amount) : x?.total_amount != null ? String(x.total_amount) : "",
   );
   const [invoiceNo, setInvoiceNo] = useState(doc.invoice_no ?? x?.invoice_no ?? "");
+  // Freight + insurance + packing, spread over the lines as landed cost.
+  const [charges, setCharges] = useState<string>(() => {
+    const c = (x?.transport_cost ?? 0) + (x?.other_charges ?? 0);
+    return c > 0 ? String(c) : "";
+  });
   const [docKind, setDocKind] = useState<BillDocKind>(doc.doc_kind);
   const [preview, setPreview] = useState<ResolvedPreview | null>(null);
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [commitState, setCommitState] = useState<CommitState | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedRef, setSavedRef] = useState<string | null>(null);
+  // "prices" once a price-only save finished (or the bill was saved that way before).
+  const [savedAs, setSavedAs] = useState<"purchase" | "prices" | null>(
+    doc.status === "confirmed" && !doc.purchase_expense_id ? "prices" : null,
+  );
+  const [removeError, setRemoveError] = useState<string | null>(null);
   // Set once the purchase exists, so a retry only re-links the bill and never saves it twice.
   const [committed, setCommitted] = useState<{ purchase_id: string | null; vendor_id: string; ref_code: string | null } | null>(null);
   const [rejecting, setRejecting] = useState(false);
@@ -92,8 +111,15 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
       defaultDate: capturedDate,
       billUrls: [billFileUrl(doc.storage_path, doc.storage_bucket) ?? ""].filter(Boolean),
       recordAsSiteExpense: true,
+      priceSource: "bill",
+      purchaseDocumentId: doc.id,
     }),
-    [doc.site_id, doc.storage_path, doc.storage_bucket, capturedDate],
+    [doc.id, doc.site_id, doc.storage_path, doc.storage_bucket, capturedDate],
+  );
+  const priceSource = priceSourceForDocKind(docKind);
+  const pricesCtx: IngestionContext = useMemo(
+    () => ({ ...ctx, siteId: null, recordAsSiteExpense: false, priceSource }),
+    [ctx, priceSource],
   );
 
   // Build the preview once from the reading.
@@ -153,12 +179,16 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
   const warnings = x ? extractionWarnings(x) : [];
   const totalNum = Number(total);
   const blockedKind = NOT_A_PURCHASE.includes(docKind);
-  const canSave =
-    !!preview && !!doc.site_id && vendorName.trim().length > 0 && totalNum > 0 && preview.rows.length > 0 && !blockedKind;
+  const isOffer = priceSource === "quotation";
+  const canSavePrices =
+    !!preview && vendorName.trim().length > 0 && totalNum > 0 && preview.rows.length > 0 && !blockedKind;
+  const canSave = canSavePrices && !!doc.site_id && !isOffer;
+  // Prices-only is the main action for bills with no site and for quotes.
+  const pricesFirst = !doc.site_id || isOffer;
   const saving = commitState != null && commitState.phase !== "failed" && commitState.phase !== "complete";
 
-  const save = async () => {
-    if (!preview || !x || !canSave) return;
+  const save = async (saveAs: "purchase" | "prices" = "purchase") => {
+    if (!preview || !x || !(saveAs === "prices" ? canSavePrices : canSave)) return;
     setSaveError(null);
     let result = committed;
     try {
@@ -172,12 +202,20 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
         setSaveError("This bill has already been saved.");
         return;
       }
+      const chargesNum = Number(charges) > 0 ? Number(charges) : 0;
       const parsed = {
         ...toPurchaseOutput(x, { vendorName: vendorName.trim(), fallbackDate: capturedDate, totalAmount: totalNum }),
         invoice_no: invoiceNo.trim() || null,
+        // The bill's own transport stays as is; the rest of the edited figure is "other".
+        other_charges: chargesNum - (x.transport_cost ?? 0),
       };
       if (!result) {
-        result = await mode.commit({ parsed, preview, ctx, onPhaseChange: setCommitState });
+        result = await mode.commit({
+          parsed,
+          preview,
+          ctx: saveAs === "prices" ? pricesCtx : ctx,
+          onPhaseChange: setCommitState,
+        });
         setCommitted(result);
       }
       await markConfirmed.mutateAsync({
@@ -190,6 +228,7 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
         totalAmount: totalNum,
       });
       setSavedRef(result.ref_code ?? "saved");
+      setSavedAs(saveAs);
     } catch (err) {
       setCommitState({ phase: "failed", message: "Save failed", error: (err as Error).message });
       setSaveError(
@@ -197,6 +236,16 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
           ? `The purchase was saved but the bill could not be marked as saved: ${(err as Error).message}. Tap Save again to retry.`
           : (err as Error).message,
       );
+    }
+  };
+
+  const undoPrices = async () => {
+    setRemoveError(null);
+    try {
+      await removePrices.mutateAsync(doc.id);
+      onClose();
+    } catch (err) {
+      setRemoveError((err as Error).message);
     }
   };
 
@@ -241,7 +290,16 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
       </DialogTitle>
 
       <DialogContent dividers>
-        {savedRef ? (
+        {savedAs === "prices" ? (
+          <Stack spacing={1.5}>
+            <Alert severity="success">
+              {doc.status === "confirmed" && !savedRef ? "These prices are saved" : "Prices saved"} as{" "}
+              <strong>{isOffer ? "quoted" : "billed"}</strong> rates from {vendorName || "this shop"}. They show on each
+              material&apos;s Vendors tab. Nothing was added to expenses or stock.
+            </Alert>
+            {removeError && <Alert severity="error">{removeError}</Alert>}
+          </Stack>
+        ) : savedRef ? (
           <Alert severity="success">
             Saved as purchase <strong>{savedRef}</strong>. It now appears in material expenses and price history.
           </Alert>
@@ -345,13 +403,29 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
                     sx={{ flex: 1 }}
                   />
                 </Stack>
-                {x && (x.discount || x.round_off || x.tax_amount || x.transport_cost) ? (
+                <TextField
+                  size="small"
+                  label="Freight, insurance & packing (₹)"
+                  type="number"
+                  inputMode="decimal"
+                  value={charges}
+                  onChange={(e) => setCharges(e.target.value)}
+                  helperText={
+                    Number(charges) > 0
+                      ? "Spread over the items by value and shown as each item's landed rate."
+                      : "Leave empty for local shops. For Morbi tile invoices, add the freight from the lorry slip too."
+                  }
+                />
+                {x && (x.discount || x.round_off || x.tax_amount || x.transport_cost || x.other_charges) ? (
                   <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                     {x.subtotal != null && <Chip size="small" variant="outlined" label={`Subtotal ₹${x.subtotal}`} />}
                     {x.discount ? <Chip size="small" variant="outlined" label={`Discount ₹${x.discount}`} /> : null}
                     {x.round_off ? <Chip size="small" variant="outlined" label={`Round-off ${x.round_off}`} /> : null}
                     {x.tax_amount ? <Chip size="small" variant="outlined" label={`Tax ₹${x.tax_amount}`} /> : null}
                     {x.transport_cost ? <Chip size="small" variant="outlined" label={`Transport ₹${x.transport_cost}`} /> : null}
+                    {x.other_charges ? (
+                      <Chip size="small" variant="outlined" label={`Insurance / packing ₹${x.other_charges}`} />
+                    ) : null}
                   </Stack>
                 ) : null}
 
@@ -361,10 +435,15 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
                     of this feature. Change the type if this is really a bill.
                   </Alert>
                 )}
-                {(docKind === "quotation" || docKind === "estimate") && (
-                  <Alert severity="info">Marked as {DOC_KIND_LABEL[docKind].toLowerCase()}. Save it only if these items were actually bought.</Alert>
+                {isOffer && (
+                  <Alert severity="info">
+                    Marked as {DOC_KIND_LABEL[docKind].toLowerCase()}. Its rates are saved as quoted prices. Change the type
+                    if these items were actually bought.
+                  </Alert>
                 )}
-                {!doc.site_id && <Alert severity="error">This bill has no site. It cannot be saved as a purchase.</Alert>}
+                {!doc.site_id && !isOffer && (
+                  <Alert severity="info">No site on this bill. Its rates go to the price book only.</Alert>
+                )}
 
                 {!x ? (
                   <Alert severity="info">This bill has not been read yet.</Alert>
@@ -406,7 +485,17 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
       </DialogContent>
 
       <DialogActions sx={{ px: 2, py: 1.5, gap: 1, flexWrap: "wrap" }}>
-        {savedRef ? (
+        {savedAs === "prices" ? (
+          <>
+            <Button color="error" onClick={undoPrices} disabled={removePrices.isPending}>
+              {removePrices.isPending ? "Removing…" : "Remove these prices"}
+            </Button>
+            <Box sx={{ flex: 1 }} />
+            <Button variant="contained" onClick={onClose}>
+              Done
+            </Button>
+          </>
+        ) : savedRef ? (
           <Button variant="contained" onClick={onClose}>
             Done
           </Button>
@@ -421,8 +510,13 @@ export default function BillReviewDialog({ doc, onClose }: Props) {
             <Button onClick={saveHeaderOnly} disabled={saving || updateBill.isPending}>
               Save for later
             </Button>
-            <Button variant="contained" onClick={save} disabled={!canSave || saving}>
-              {saving ? "Saving…" : "Save as purchase"}
+            {doc.site_id && !isOffer && (
+              <Button variant={pricesFirst ? "outlined" : "contained"} onClick={() => save("purchase")} disabled={!canSave || saving}>
+                {saving ? "Saving…" : "Save as purchase"}
+              </Button>
+            )}
+            <Button variant={pricesFirst ? "contained" : "outlined"} onClick={() => save("prices")} disabled={!canSavePrices || saving}>
+              {saving ? "Saving…" : "Save prices only"}
             </Button>
           </>
         )}

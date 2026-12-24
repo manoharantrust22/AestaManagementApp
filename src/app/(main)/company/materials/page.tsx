@@ -26,7 +26,9 @@ import {
   AutoAwesome as VariantsIcon,
   PriceChange as PriceMissingIcon,
   GridView as TileIcon,
+  ReceiptLong as BillsIcon,
 } from "@mui/icons-material";
+import NextLink from "next/link";
 import { useSitesData } from "@/contexts/SiteContext";
 import PageHeader from "@/components/layout/PageHeader";
 import { useAuth } from "@/contexts/AuthContext";
@@ -388,6 +390,14 @@ export default function MaterialsPage() {
                 onClick={() => setFillImagesOpen(true)}
               >
                 Fill images
+              </Button>
+              <Button
+                variant="outlined"
+                startIcon={<BillsIcon />}
+                component={NextLink}
+                href="/site/materials/bill-inbox?scope=prices"
+              >
+                Add bills for prices
               </Button>
               <Button
                 variant="outlined"

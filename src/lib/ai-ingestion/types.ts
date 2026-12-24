@@ -42,6 +42,13 @@ export interface IngestionContext {
    * material_purchase_expenses row.
    */
   recordAsSiteExpense?: boolean;
+  /**
+   * Price-book saves (Bill Inbox "Save prices only"): where the prices land in
+   * price_history. Quotations and estimates are "quotation"; default "bill".
+   */
+  priceSource?: "bill" | "quotation";
+  /** Bill Inbox document the prices came from (price_history.purchase_document_id). */
+  purchaseDocumentId?: string | null;
 }
 
 /**
@@ -140,6 +147,13 @@ export interface ResolvedPreviewRow {
   variantOptions: VariantOption[];
   /** AI-extracted pack/can size hint for packaged goods (e.g. "5L can"). */
   rawPackSize: string | null;
+  /**
+   * Model code + size/design/colour (e.g. "C02974H · Ivory"). Saved as the
+   * brand's variant name, so each variant keeps its own vendor price.
+   */
+  variantName?: string | null;
+  /** True when unitPrice includes GST; null/undefined = excludes (default). */
+  priceIncludesGst?: boolean | null;
 }
 
 /**

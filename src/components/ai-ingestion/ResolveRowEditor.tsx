@@ -32,6 +32,7 @@ interface ResolveRowEditorProps {
     unit: string;
     unitPrice: number;
     brand: string | null;
+    variantName: string | null;
   }) => void;
 }
 
@@ -47,6 +48,7 @@ export default function ResolveRowEditor({
   const [unit, setUnit] = useState<string>("");
   const [unitPrice, setUnitPrice] = useState<string>("");
   const [brand, setBrand] = useState<string>("");
+  const [variantName, setVariantName] = useState<string>("");
 
   useEffect(() => {
     if (!row) return;
@@ -56,6 +58,7 @@ export default function ResolveRowEditor({
     setUnit(row.unit);
     setUnitPrice(String(row.unitPrice));
     setBrand(row.rawBrand ?? "");
+    setVariantName(row.variantName ?? "");
   }, [row]);
 
   const candidates: MaterialMatchCandidate[] = row
@@ -85,6 +88,7 @@ export default function ResolveRowEditor({
       unit: unit || row.unit,
       unitPrice: Number.isFinite(priceNum) ? priceNum : row.unitPrice,
       brand: brand.trim() === "" ? null : brand.trim(),
+      variantName: variantName.trim() === "" ? null : variantName.trim(),
     });
     onClose();
   };
@@ -235,6 +239,15 @@ export default function ResolveRowEditor({
               placeholder="e.g. Dr. Fixit"
             />
           </Stack>
+          <TextField
+            size="small"
+            label="Variant (model code, size, design, colour)"
+            value={variantName}
+            onChange={(e) => setVariantName(e.target.value)}
+            fullWidth
+            placeholder="e.g. C02974H · Ivory"
+            helperText={brand.trim() ? "Each variant keeps its own vendor price" : "Add the brand to keep a price per variant"}
+          />
 
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
             <Button onClick={onClose}>Cancel</Button>

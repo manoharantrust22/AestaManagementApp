@@ -13,6 +13,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
 import { splitCategoryHint } from "@/lib/ai-ingestion/schemas";
+import { spreadCharges } from "@/lib/bill-inbox/schema";
 import { withTimeout, TIMEOUTS } from "@/lib/utils/timeout";
 import type { AiPurchaseOutput } from "@/lib/ai-ingestion/schemas";
 import type {
@@ -68,11 +69,21 @@ function buildPurchasePayload(args: {
     city: parsed.vendor.city ?? null,
   };
 
+  // Freight, insurance and packing on the bill, as a per-unit landed share.
+  const chargeShares = spreadCharges(
+    preview.rows.map((r) => ({ quantity: r.quantity ?? 0, unit_price: r.unitPrice })),
+    (parsed.transport_cost ?? 0) + (parsed.other_charges ?? 0),
+  );
+
   const items = preview.rows.map((row, idx) => {
     const aiItem = parsed.items[row.index] ?? parsed.items[idx];
     const materialId = resolveMaterialId(row);
     const materialName = resolveMaterialName(row, aiItem.name);
     const { parent_name, child_name } = splitCategoryHint(row.rawCategoryHint ?? null);
+    const variantName = row.variantName?.trim() || null;
+    // A variant needs a brand to hang on; without one keep it in the note.
+    const notes =
+      [row.notes, !row.rawBrand && variantName ? variantName : null].filter(Boolean).join(" · ") || null;
     return {
       material_id: materialId,
       name: materialName,
@@ -81,14 +92,16 @@ function buildPurchasePayload(args: {
         ? null
         : { id: null, parent_name, child_name },
       brand: row.rawBrand
-        ? { id: null, name: row.rawBrand }
+        ? { id: null, name: row.rawBrand, variant_name: variantName }
         : null,
       quantity: row.quantity,
       unit: row.unit,
       unit_price: row.unitPrice,
       hsn_code: row.hsnCode ?? null,
       gst_rate: row.gstRate ?? null,
-      notes: row.notes ?? null,
+      price_includes_gst: row.priceIncludesGst ?? null,
+      notes,
+      transport_cost: chargeShares[idx] || null,
     };
   });
 
@@ -105,6 +118,8 @@ function buildPurchasePayload(args: {
     purchase_type: "own_site",
     source: "ai_ingest",
     notes: null,
+    price_source: ctx.priceSource ?? "bill",
+    purchase_document_id: ctx.purchaseDocumentId ?? null,
     vendor,
     items,
   };
@@ -168,6 +183,7 @@ export async function commitPurchase(args: CommitArgs): Promise<PurchaseCommitRe
     queryClient.invalidateQueries({ queryKey: queryKeys.materialPurchases.all }),
     queryClient.invalidateQueries({ queryKey: queryKeys.vendorInventory.all }),
     queryClient.invalidateQueries({ queryKey: queryKeys.priceHistory.all }),
+    queryClient.invalidateQueries({ queryKey: ["price-compare"] }),
   ]);
 
   onPhaseChange({ phase: "complete", message: "Done" });

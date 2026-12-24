@@ -313,7 +313,7 @@ export function createPurchaseMode(
           totalPrice: total,
           hsnCode: item.hsn_code ?? null,
           gstRate: item.gst_rate ?? null,
-          notes: null,
+          notes: item.notes ?? null,
           materialMatch:
             match.status === "matched"
               ? { kind: "matched", entity: match.entity, score: match.score, candidates: match.candidates }
@@ -328,6 +328,8 @@ export function createPurchaseMode(
           existingImageUrl,
           variantOptions,
           rawPackSize: item.pack_size ?? null,
+          variantName: item.variant ?? null,
+          priceIncludesGst: item.price_includes_gst ?? null,
         };
       });
 

@@ -13,9 +13,27 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { BILL_BUCKET, requestRead } from "@/lib/bill-inbox/queue";
 import { reviewFlagKeys } from "@/hooks/queries/useReviewFlags";
+import { queryKeys } from "@/lib/cache/keys";
 import type { PurchaseDocument, PurchaseDocumentStatus } from "@/types/bill-inbox.types";
 
 export type BillInboxTab = "to_check" | "saved" | "rejected";
+
+/**
+ * Scope for bills that belong to no site: kept only as price references
+ * (vendor / brand / variant / rate), never as purchases. Pass it where a site
+ * id is expected; the hooks then read rows with site_id IS NULL.
+ */
+export const PRICES_ONLY_SCOPE = "prices-only";
+
+/** Site id to store on a new bill for a scope (null for prices-only). */
+export function scopeSiteId(scope: string | null | undefined): string | null {
+  return !scope || scope === PRICES_ONLY_SCOPE ? null : scope;
+}
+
+function whereScope<Q>(q: Q, scope: string): Q {
+  const b = q as any;
+  return (scope === PRICES_ONLY_SCOPE ? b.is("site_id", null) : b.eq("site_id", scope)) as Q;
+}
 
 const TAB_STATUSES: Record<BillInboxTab, PurchaseDocumentStatus[]> = {
   to_check: ["uploaded", "extracting", "needs_review", "failed"],
@@ -47,10 +65,7 @@ export function usePurchaseDocuments(siteId: string | null | undefined, tab: Bil
     queryKey: purchaseDocumentKeys.list(siteId, tab),
     enabled: !!siteId,
     queryFn: async (): Promise<PurchaseDocument[]> => {
-      const { data, error } = await createClient()
-        .from("purchase_documents")
-        .select(SELECT)
-        .eq("site_id", siteId!)
+      const { data, error } = await whereScope(createClient().from("purchase_documents").select(SELECT), siteId!)
         .in("status", TAB_STATUSES[tab])
         .order("captured_at", { ascending: false })
         .limit(100);
@@ -72,11 +87,10 @@ export function useBillInboxCount(siteId: string | null | undefined) {
     queryKey: purchaseDocumentKeys.counts(siteId),
     enabled: !!siteId,
     queryFn: async (): Promise<number> => {
-      const { count, error } = await createClient()
-        .from("purchase_documents")
-        .select("id", { count: "exact", head: true })
-        .eq("site_id", siteId!)
-        .in("status", TAB_STATUSES.to_check);
+      const { count, error } = await whereScope(
+        createClient().from("purchase_documents").select("id", { count: "exact", head: true }),
+        siteId!,
+      ).in("status", TAB_STATUSES.to_check);
       if (error) throw error;
       return count ?? 0;
     },
@@ -169,6 +183,29 @@ export function useMarkBillConfirmed() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: purchaseDocumentKeys.all });
       qc.invalidateQueries({ queryKey: reviewFlagKeys.all });
+    },
+  });
+}
+
+/**
+ * Undo a "Save prices only": deletes the price_history rows that came from
+ * this bill, recomputes each vendor's current price from what is left, and
+ * puts the bill back in "To check" (RPC remove_bill_prices).
+ */
+export function useRemoveBillPrices() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (documentId: string): Promise<{ prices_removed: number }> => {
+      const { data, error } = await (createClient() as any).rpc("remove_bill_prices", { p_document_id: documentId });
+      if (error) throw new Error(error.message ?? "Could not remove the prices");
+      return data as { prices_removed: number };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: purchaseDocumentKeys.all });
+      qc.invalidateQueries({ queryKey: queryKeys.vendorInventory.all });
+      qc.invalidateQueries({ queryKey: queryKeys.priceHistory.all });
+      qc.invalidateQueries({ queryKey: queryKeys.materials.all });
+      qc.invalidateQueries({ queryKey: ["price-compare"] });
     },
   });
 }
