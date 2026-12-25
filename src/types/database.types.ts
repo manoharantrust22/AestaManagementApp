@@ -12739,6 +12739,7 @@ export type Database = {
           id: string
           is_deleted: boolean
           milestone_id: string | null
+          moved_from_site_id: string | null
           paid_by: string | null
           paid_by_user_id: string | null
           payer_name: string | null
@@ -12769,6 +12770,7 @@ export type Database = {
           id?: string
           is_deleted?: boolean
           milestone_id?: string | null
+          moved_from_site_id?: string | null
           paid_by?: string | null
           paid_by_user_id?: string | null
           payer_name?: string | null
@@ -12799,6 +12801,7 @@ export type Database = {
           id?: string
           is_deleted?: boolean
           milestone_id?: string | null
+          moved_from_site_id?: string | null
           paid_by?: string | null
           paid_by_user_id?: string | null
           payer_name?: string | null
@@ -12818,6 +12821,13 @@ export type Database = {
           total_salary_for_period?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "subcontract_payments_moved_from_site_id_fkey"
+            columns: ["moved_from_site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "contract_payments_contract_id_fkey"
             columns: ["contract_id"]

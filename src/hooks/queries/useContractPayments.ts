@@ -36,6 +36,15 @@ export interface ContractLedgerEntry {
   paymentChannel: string | null;
   reference: string | null;
   notes: string | null;
+  /** Payment screenshots / receipts attached to the entry. */
+  proofUrls: string[];
+  /** Set when the payment was moved here from another site's contract. */
+  movedFromSite: { id: string; name: string | null } | null;
+}
+
+/** Drop empties and repeats; proof_url usually repeats the first of proof_urls. */
+export function collectProofUrls(...urls: Array<string | null | undefined>): string[] {
+  return [...new Set(urls.filter((u): u is string => !!u))];
 }
 
 interface RawPaymentRow {
@@ -49,6 +58,9 @@ interface RawPaymentRow {
   reference_number: string | null;
   comments: string | null;
   created_at: string;
+  receipt_url: string | null;
+  moved_from_site_id: string | null;
+  moved_from_site: { name: string } | null;
 }
 
 interface RawSettlementRow {
@@ -59,6 +71,8 @@ interface RawSettlementRow {
   payment_mode: PaymentMode | null;
   payment_channel: string | null;
   settlement_reference: string | null;
+  proof_url: string | null;
+  proof_urls: string[] | null;
 }
 
 interface RawExtraRow {
@@ -72,6 +86,7 @@ interface RawExtraRow {
   notes: string | null;
   category_id: string | null;
   category_name?: string | null;
+  proof_url: string | null;
 }
 
 /**
@@ -83,7 +98,10 @@ interface RawExtraRow {
 export function useContractPayments(contractId: string | undefined) {
   const supabase = createClient();
   return useQuery({
-    queryKey: ["contract-payments", contractId],
+    // "v2": the query cache is persisted in the browser, so entries saved before
+    // proofUrls/movedFromSite existed must not be reused. Keep it last so that
+    // prefix invalidation on ["contract-payments", contractId] still matches.
+    queryKey: ["contract-payments", contractId, "v2"],
     enabled: !!contractId,
     staleTime: 60 * 1000,
     queryFn: wrapQueryFn(async (): Promise<ContractLedgerEntry[]> => {
@@ -94,21 +112,21 @@ export function useContractPayments(contractId: string | undefined) {
         sb
           .from("subcontract_payments")
           .select(
-            "id, contract_id, amount, payment_date, payment_type, payment_mode, payment_channel, reference_number, comments, created_at"
+            "id, contract_id, amount, payment_date, payment_type, payment_mode, payment_channel, reference_number, comments, created_at, receipt_url, moved_from_site_id, moved_from_site:sites!subcontract_payments_moved_from_site_id_fkey(name)"
           )
           .eq("contract_id", contractId)
           .eq("is_deleted", false),
         sb
           .from("settlement_groups")
           .select(
-            "id, total_amount, settlement_date, payment_type, payment_mode, payment_channel, settlement_reference"
+            "id, total_amount, settlement_date, payment_type, payment_mode, payment_channel, settlement_reference, proof_url, proof_urls"
           )
           .eq("subcontract_id", contractId)
           .eq("is_cancelled", false),
         sb
           .from("misc_expenses")
           .select(
-            "id, amount, date, payment_mode, payer_source, reference_number, description, notes, category_id, category:expense_categories(name)"
+            "id, amount, date, payment_mode, payer_source, reference_number, description, notes, category_id, proof_url, category:expense_categories(name)"
           )
           .eq("subcontract_id", contractId)
           .eq("is_cancelled", false),
@@ -129,6 +147,10 @@ export function useContractPayments(contractId: string | undefined) {
         paymentChannel: r.payment_channel,
         reference: r.reference_number,
         notes: r.comments,
+        proofUrls: collectProofUrls(r.receipt_url),
+        movedFromSite: r.moved_from_site_id
+          ? { id: r.moved_from_site_id, name: r.moved_from_site?.name ?? null }
+          : null,
       }));
 
       const settlements: ContractLedgerEntry[] = (
@@ -143,6 +165,8 @@ export function useContractPayments(contractId: string | undefined) {
         paymentChannel: r.payment_channel,
         reference: r.settlement_reference,
         notes: null,
+        proofUrls: collectProofUrls(r.proof_url, ...(r.proof_urls ?? [])),
+        movedFromSite: null,
       }));
 
       const extras: ContractLedgerEntry[] = (
@@ -159,6 +183,8 @@ export function useContractPayments(contractId: string | undefined) {
         paymentChannel: r.payer_source,
         reference: r.reference_number,
         notes: r.description ?? r.notes,
+        proofUrls: collectProofUrls(r.proof_url),
+        movedFromSite: null,
       }));
 
       return [...direct, ...settlements, ...extras].sort((a, b) => {

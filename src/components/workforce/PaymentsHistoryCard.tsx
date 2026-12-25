@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { Box, IconButton, Tooltip, Typography, Skeleton } from "@mui/material";
 import Payments from "@mui/icons-material/Payments";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
+import ReceiptLongOutlined from "@mui/icons-material/ReceiptLongOutlined";
+import SwapHoriz from "@mui/icons-material/SwapHoriz";
+import ScreenshotViewer from "@/components/common/ScreenshotViewer";
 import {
   useContractPayments,
   type ContractLedgerEntry,
@@ -55,6 +58,40 @@ function bareId(entry: ContractLedgerEntry): string {
   return entry.id.replace(/^sp:/, "");
 }
 
+/** Says which site a payment was moved from, and so whose WhatsApp group has the screenshot. */
+function MovedFromTag({ entry }: { entry: ContractLedgerEntry }) {
+  const site = entry.movedFromSite?.name ?? "another site";
+  const hint =
+    `First recorded on ${site}, then moved to this contract.` +
+    (entry.proofUrls.length > 0 ? ` The screenshot is in the ${site} WhatsApp group.` : "");
+  return (
+    <Tooltip title={hint}>
+      <Box
+        component="span"
+        sx={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 0.4,
+          mt: 0.25,
+          px: 0.75,
+          py: 0.15,
+          maxWidth: "100%",
+          borderRadius: `${wsRadius.pill}px`,
+          bgcolor: wsColors.amberBg,
+          color: wsColors.amber,
+          fontSize: 10.5,
+          fontWeight: 700,
+        }}
+      >
+        <SwapHoriz sx={{ fontSize: 13, flexShrink: 0 }} />
+        <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          From {site}
+        </Box>
+      </Box>
+    </Tooltip>
+  );
+}
+
 export function PaymentsHistoryCard({
   contractId,
   canEdit = false,
@@ -67,6 +104,7 @@ export function PaymentsHistoryCard({
   const removeMut = useDeleteSubcontractPayment();
   const [pendingRemove, setPendingRemove] =
     useState<RemoveContractPaymentTarget | null>(null);
+  const [proofs, setProofs] = useState<string[]>([]);
 
   const confirmRemove = (reason: string) => {
     if (!pendingRemove) return;
@@ -129,6 +167,7 @@ export function PaymentsHistoryCard({
                     {formatDateDDMMMYY(p.paymentDate)}
                     {p.paymentMode ? ` · ${MODE_LABEL[p.paymentMode] ?? p.paymentMode}` : ""}
                   </Typography>
+                  {p.movedFromSite && <MovedFromTag entry={p} />}
                 </Box>
                 <Box
                   component="span"
@@ -149,6 +188,21 @@ export function PaymentsHistoryCard({
                 >
                   {chip.label}
                 </Box>
+                {p.proofUrls.length > 0 && (
+                  <Tooltip title="View screenshot">
+                    <IconButton
+                      size="small"
+                      aria-label={`View the screenshot of the ${formatCurrencyFull(p.amount)} payment from ${formatDateDDMMMYY(p.paymentDate)}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setProofs(p.proofUrls);
+                      }}
+                      sx={{ flexShrink: 0, color: wsColors.primary, p: 0.5 }}
+                    >
+                      <ReceiptLongOutlined sx={{ fontSize: 16 }} />
+                    </IconButton>
+                  </Tooltip>
+                )}
                 {canEdit && isRemovable(p) && (
                   <Tooltip title="Remove this payment">
                     <IconButton
@@ -174,6 +228,13 @@ export function PaymentsHistoryCard({
           })}
         </Box>
       )}
+
+      <ScreenshotViewer
+        open={proofs.length > 0}
+        onClose={() => setProofs([])}
+        images={proofs}
+        title="Payment screenshot"
+      />
 
       <RemoveContractPaymentDialog
         target={pendingRemove}
