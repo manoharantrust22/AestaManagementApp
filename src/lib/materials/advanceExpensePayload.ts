@@ -30,6 +30,8 @@ export interface AdvancePaymentArgs {
   payment_mode?: string;
   payment_reference?: string;
   payment_screenshot_url?: string;
+  /** Vendor bill attached in the payment form. */
+  bill_url?: string;
   notes?: string;
   payer_source?: string;
   payer_name?: string | null;
@@ -134,6 +136,7 @@ export function buildAdvanceExpensePayload(
     payment_mode: args.payment_mode ?? "cash",
     payment_reference: args.payment_reference ?? null,
     payment_screenshot_url: args.payment_screenshot_url ?? null,
+    bill_url: args.bill_url ?? null,
     amount_paid: args.amount_paid,
     notes: args.notes ?? `Advance payment for PO ${po.po_number ?? po.id}`,
     paying_site_id: payingSiteId,

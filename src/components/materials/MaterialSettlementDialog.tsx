@@ -47,6 +47,7 @@ import { BillPreviewButton } from "@/components/common/BillViewerDialog";
 import BillVerificationDialog from "@/components/materials/BillVerificationDialog";
 import SettlementVerificationPrompt, { useSettlementVerification } from "@/components/materials/SettlementVerificationPrompt";
 import { useSettleMaterialPurchase } from "@/hooks/queries/useMaterialPurchases";
+import { settlementFieldPatch } from "@/lib/materials/settlementFieldPatch";
 import { useRecordAdvancePayment } from "@/hooks/queries/usePurchaseOrders";
 import { useVerifyBill } from "@/hooks/queries/useBillVerification";
 import { useSiteGroupMembership } from "@/hooks/queries/useSiteGroups";
@@ -94,6 +95,11 @@ function payerInputFromExpense(p: {
     source: (p.settlement_payer_source as PayerSource) || "own_money",
     ...(p.settlement_payer_name ? { name: p.settlement_payer_name } : {}),
   };
+}
+
+/** A saved image as the upload field's value (null when there is none). */
+function storedReceipt(url: string | null | undefined): ReceiptCaptureValue | null {
+  return url ? { url: normalizeImageUrl(url), storage_path: "" } : null;
 }
 
 export default function MaterialSettlementDialog({
@@ -222,16 +228,8 @@ export default function MaterialSettlementDialog({
         setPaymentMode((purchase.payment_mode as MaterialPaymentMode) || "upi");
         setPayer(payerInputFromExpense(purchase));
         setPaymentReference(purchase.payment_reference || "");
-        setBill(
-          purchase.bill_url
-            ? { url: normalizeImageUrl(purchase.bill_url), storage_path: "" }
-            : null
-        );
-        setScreenshot(
-          purchase.payment_screenshot_url
-            ? { url: normalizeImageUrl(purchase.payment_screenshot_url), storage_path: "" }
-            : null
-        );
+        setBill(storedReceipt(purchase.bill_url));
+        setScreenshot(storedReceipt(purchase.payment_screenshot_url));
         setNotes(purchase.notes || "");
         setError("");
         setAmountPaid(String(purchase.amount_paid ?? purchaseAmount));
@@ -246,9 +244,10 @@ export default function MaterialSettlementDialog({
       setPaymentMode(isSiteEngineer ? "cash" : "upi");
       setPayer({ mode: "single", source: "own_money" });
       setPaymentReference("");
-      setBill(null);
-      setScreenshot(null);
-      setNotes("");
+      // Show what is already saved on the purchase, so settling keeps it.
+      setBill(storedReceipt(purchase?.bill_url));
+      setScreenshot(storedReceipt(purchase?.payment_screenshot_url));
+      setNotes(purchase?.notes || "");
       setError("");
       setAmountPaid(purchaseAmount.toString());
       setMarkAsFinalSettlement(true);
@@ -316,6 +315,7 @@ export default function MaterialSettlementDialog({
           payment_mode: paymentMode,
           payment_reference: paymentReference || undefined,
           payment_screenshot_url: screenshot?.url || undefined,
+          bill_url: bill?.url || undefined,
           notes: notes || undefined,
           payer_source: advancePayerRpc.p_payer_source as PayerSource | "split",
           payer_name: advancePayerRpc.p_payer_name || undefined,
@@ -398,10 +398,18 @@ export default function MaterialSettlementDialog({
         payer_name: payerRpc.p_payer_name || undefined,
         payer_source_split: payerRpc.p_payer_source_split,
         subcontract_id: subcontractId,
-        payment_reference: paymentReference || undefined,
-        bill_url: bill?.url || undefined,
-        payment_screenshot_url: screenshot?.url || undefined,
-        notes: notes || undefined,
+        // Blank fields never erase a saved value; only removing one shown here does.
+        // The reference is prefilled in EDIT mode only.
+        payment_reference: settlementFieldPatch(
+          paymentReference,
+          isEditMode ? purchase.payment_reference : null,
+        ),
+        bill_url: settlementFieldPatch(bill?.url, storedReceipt(purchase.bill_url)?.url),
+        payment_screenshot_url: settlementFieldPatch(
+          screenshot?.url,
+          storedReceipt(purchase.payment_screenshot_url)?.url,
+        ),
+        notes: settlementFieldPatch(notes, purchase.notes),
         amount_paid: finalAmountPaid,
         isVendorPaymentOnly,
         paying_site_id: isGroupStockParent && payingSiteId ? payingSiteId : undefined,

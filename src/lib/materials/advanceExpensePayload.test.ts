@@ -240,3 +240,15 @@ describe("buildAdvanceExpensePayload", () => {
     expect(expenseRow.paying_site_id).toBeNull();
   });
 });
+
+describe("buildAdvanceExpensePayload bill", () => {
+  const args = { amount_paid: 6900, payment_date: "2026-06-03", payment_channel: "direct" as const };
+  it("carries the bill attached in the payment form", () => {
+    const { expenseRow } = buildAdvanceExpensePayload(groupPo, { ...args, bill_url: "bill.pdf" }, "MPE-B", null);
+    expect(expenseRow.bill_url).toBe("bill.pdf");
+  });
+  it("is null when no bill was attached", () => {
+    const { expenseRow } = buildAdvanceExpensePayload(groupPo, args, "MPE-B", null);
+    expect(expenseRow.bill_url).toBeNull();
+  });
+});

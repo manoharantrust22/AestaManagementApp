@@ -1763,6 +1763,7 @@ export function useRecordAdvancePayment() {
       payment_mode?: string;
       payment_reference?: string;
       payment_screenshot_url?: string;
+      bill_url?: string;
       notes?: string;
       // Wallet debit fields — only for group_stock POs paid by site engineer via wallet
       engineer_id?: string;
@@ -1853,6 +1854,7 @@ export function useRecordAdvancePayment() {
             payment_mode: data.payment_mode,
             payment_reference: data.payment_reference,
             payment_screenshot_url: data.payment_screenshot_url,
+            bill_url: data.bill_url,
             notes: data.notes,
             payer_source: data.payer_source,
             payer_name: data.payer_name ?? null,
@@ -1888,6 +1890,8 @@ export function useRecordAdvancePayment() {
               payment_mode: built.expenseRow.payment_mode,
               payment_reference: built.expenseRow.payment_reference,
               payment_screenshot_url: built.expenseRow.payment_screenshot_url,
+              // Only when one was attached now: never erase a bill already on the row.
+              ...(data.bill_url ? { bill_url: data.bill_url } : {}),
               amount_paid: built.expenseRow.amount_paid,
               // Promote a FINAL settlement to "settled" everywhere: stamp the ref
               // + date (null for a partial advance). Without this a re-settle via

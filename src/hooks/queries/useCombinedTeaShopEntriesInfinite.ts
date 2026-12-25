@@ -10,9 +10,9 @@
  * Each page returns the same CombinedTeaShopEntry[] shape the existing UI
  * already consumes — flatten data.pages and feed it to the table.
  *
- * Stop conditions mirror useAttendanceWeeksInfinite:
- *   - When dateFrom is set: stop once the next week ends before dateFrom.
- *   - Otherwise: stop after MAX_EMPTY_STREAK consecutive empty weeks.
+ * Which week comes next is decided by nextOlderTeaWeek: an empty week jumps to
+ * the week of the next older entry, and the list stops when no older entry
+ * exists or the next week ends before dateFrom.
  *
  * Summary cards must NOT use this hook — they need all-time totals. Keep using
  * useCombinedTeaShopEntries (with no date filter) and useCombinedTeaShopSettlements
@@ -25,12 +25,14 @@ import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
 import { wrapQueryFn } from "@/lib/utils/timeout";
 import { weekStartStr, weekEndStr } from "@/lib/utils/weekUtils";
+import { nextOlderTeaWeek } from "@/lib/teaShop/olderWeeks";
 import type { CombinedTeaShopEntry } from "./useCombinedTeaShop";
 
 export interface CombinedTeaShopWeekPage {
   weekStart: string;
   weekEnd: string;
-  emptyStreak: number;
+  isEmpty: boolean;
+  previousEntryDate: string | null;
   entries: CombinedTeaShopEntry[];
 }
 
@@ -40,8 +42,6 @@ export interface UseCombinedTeaShopEntriesInfiniteOptions {
   filterBySiteId?: string;
   enabled?: boolean;
 }
-
-const MAX_EMPTY_STREAK = 4;
 
 async function fetchWeek(
   supabase: ReturnType<typeof createClient>,
@@ -256,6 +256,45 @@ async function fetchWeek(
   return combined;
 }
 
+/** Date of the newest entry before `beforeDate` that this list could show. */
+async function fetchPreviousEntryDate(
+  supabase: ReturnType<typeof createClient>,
+  siteGroupId: string,
+  beforeDate: string
+): Promise<string | null> {
+  const { data: sites, error: sitesError } = await (supabase as any)
+    .from("sites")
+    .select("id")
+    .eq("site_group_id", siteGroupId);
+  if (sitesError) throw sitesError;
+  const siteIds = (sites || []).map((s: any) => s.id);
+  if (siteIds.length === 0) return null;
+
+  const [entries, legacy] = await Promise.all([
+    (supabase as any)
+      .from("tea_shop_entries")
+      .select("date")
+      .or(`site_id.in.(${siteIds.join(",")}),site_group_id.eq.${siteGroupId}`)
+      .lt("date", beforeDate)
+      .order("date", { ascending: false })
+      .limit(1),
+    (supabase as any)
+      .from("tea_shop_group_entries")
+      .select("date")
+      .eq("site_group_id", siteGroupId)
+      .lt("date", beforeDate)
+      .order("date", { ascending: false })
+      .limit(1),
+  ]);
+  if (entries.error) throw entries.error;
+  if (legacy.error) throw legacy.error;
+
+  const dates = [entries.data?.[0]?.date, legacy.data?.[0]?.date]
+    .filter(Boolean)
+    .sort();
+  return dates.length > 0 ? dates[dates.length - 1] : null;
+}
+
 export function useCombinedTeaShopEntriesInfinite(
   siteGroupId: string | undefined,
   options: UseCombinedTeaShopEntriesInfiniteOptions = {}
@@ -290,32 +329,18 @@ export function useCombinedTeaShopEntriesInfinite(
         dateTo,
         filterBySiteId
       );
+      const isEmpty = entries.length === 0;
       return {
         weekStart,
         weekEnd,
-        emptyStreak: entries.length === 0 ? 1 : 0,
+        isEmpty,
+        previousEntryDate:
+          isEmpty
+            ? await fetchPreviousEntryDate(supabase, siteGroupId!, weekStart)
+            : null,
         entries,
       };
     }, { operationName: "useCombinedTeaShopEntriesInfinite" }),
-    getNextPageParam: (lastPage, allPages) => {
-      // Empty-streak accumulator: how many trailing empty weeks?
-      let streak = 0;
-      for (let i = allPages.length - 1; i >= 0; i--) {
-        if (allPages[i].emptyStreak > 0) streak++;
-        else break;
-      }
-      if (!dateFrom && streak >= MAX_EMPTY_STREAK) return undefined;
-
-      const prevWeekStart = dayjs(lastPage.weekStart)
-        .subtract(1, "week")
-        .format("YYYY-MM-DD");
-
-      if (dateFrom) {
-        const prevWeekEnd = weekEndStr(prevWeekStart);
-        if (prevWeekEnd < dateFrom) return undefined;
-      }
-
-      return prevWeekStart;
-    },
+    getNextPageParam: (lastPage) => nextOlderTeaWeek(lastPage, dateFrom),
   });
 }

@@ -89,7 +89,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
 import { copyText } from "@/lib/utils/copyText";
 import { useThemeMode } from "@/contexts/ThemeContext";
-import { useSyncStatus } from "@/hooks/useSyncStatus";
 import SiteSelector from "@/components/layout/SiteSelector";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import V2AvailableBanner from "@/v2/shell/V2AvailableBanner";
@@ -555,7 +554,6 @@ export default function MainLayout({
   const theme = useTheme();
   const isMobile = useIsMobile("md");
   const { mode, toggleTheme } = useThemeMode();
-  const syncStatus = useSyncStatus();
   const { selectedSite } = useSelectedSite();
 
   // Material workflow badge counts for sidebar — only needed on materials-related pages

@@ -5,6 +5,7 @@ import { createClient, ensureFreshSession } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
 import { wrapQueryFn } from "@/lib/utils/timeout";
 import { recordSpend } from "@/lib/services/engineerWalletV2";
+import { withoutUndefined } from "@/lib/materials/settlementFieldPatch";
 import {
   ENGINEER_WALLET_KEYS,
   broadcastWalletChange,
@@ -873,10 +874,11 @@ export interface SettleMaterialPurchaseData {
    * NULL. Validated server-side by the foundation CHECK constraint.
    */
   payer_source_split?: PayerSourceSplitRow[] | null;
-  payment_reference?: string;
-  bill_url?: string;
-  payment_screenshot_url?: string;
-  notes?: string;
+  /** These four: undefined leaves the saved value alone, null clears it. */
+  payment_reference?: string | null;
+  bill_url?: string | null;
+  payment_screenshot_url?: string | null;
+  notes?: string | null;
   /** Actual amount paid after bargaining (may differ from total_amount) */
   amount_paid?: number;
   /** Set to true for group stock vendor payments (no settlement reference) */
@@ -982,13 +984,15 @@ export function useSettleMaterialPurchase() {
 
       const updateData: Record<string, unknown> = {
         payment_mode: data.payment_mode,
-        payment_reference: data.payment_reference || null,
-        bill_url: data.bill_url || null,
-        payment_screenshot_url: data.payment_screenshot_url || null,
+        ...withoutUndefined({
+          payment_reference: data.payment_reference,
+          bill_url: data.bill_url,
+          payment_screenshot_url: data.payment_screenshot_url,
+          notes: data.notes,
+        }),
         is_paid: true,
         paid_date: data.settlement_date,
         amount_paid: data.amount_paid || null,
-        notes: data.notes || null,
         updated_at: new Date().toISOString(),
       };
 

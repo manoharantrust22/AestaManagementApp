@@ -95,8 +95,9 @@ export function ReceiptCapture({
   };
 
   const filename = value
-    ? value.storage_path.split("/").pop() ?? "attached"
+    ? value.storage_path.split("/").pop() || "Already attached"
     : null;
+  const isPdf = !!value && /\.pdf(\?|$)/i.test(value.url);
 
   return (
     <Box>
@@ -115,12 +116,16 @@ export function ReceiptCapture({
             borderRadius: 1,
           }}
         >
-          <Box
-            component="img"
-            src={value.url}
-            alt={label}
-            sx={{ width: 40, height: 40, objectFit: "cover", borderRadius: 0.5 }}
-          />
+          {isPdf ? (
+            <FileIcon sx={{ width: 40, height: 40, p: 1, color: "text.secondary" }} />
+          ) : (
+            <Box
+              component="img"
+              src={value.url}
+              alt={label}
+              sx={{ width: 40, height: 40, objectFit: "cover", borderRadius: 0.5 }}
+            />
+          )}
           <Typography variant="body2" sx={{ flex: 1, minWidth: 0 }} noWrap>
             {filename}
           </Typography>

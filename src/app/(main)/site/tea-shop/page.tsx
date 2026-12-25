@@ -290,6 +290,7 @@ export default function TeaShopPage() {
     fetchNextPage: fetchOlderEntries,
     hasNextPage: hasOlderEntries,
     isFetchingNextPage: fetchingOlderEntries,
+    isFetchNextPageError: olderEntriesFailed,
   } = useCombinedTeaShopEntriesInfinite(
     isInGroup ? siteGroupId : undefined,
     {
@@ -318,6 +319,21 @@ export default function TeaShopPage() {
       fetchOlderEntries();
     }
   }, [combinedEntriesInfinite, hasOlderEntries, fetchingOlderEntries, fetchOlderEntries, siteGroupId, effectiveFilterBySiteId, dateFrom, dateTo]);
+
+  // Keep loading older weeks until there is something to show. Reminder rows can
+  // push the scroll sentinel far below the screen, so without this the table says
+  // "0 records" although older entries exist. A failed load is not retried here.
+  useEffect(() => {
+    if (
+      combinedEntriesData?.length === 0 &&
+      hasOlderEntries &&
+      !fetchingOlderEntries &&
+      !olderEntriesFailed
+    ) {
+      fetchOlderEntries();
+    }
+  }, [combinedEntriesData, hasOlderEntries, fetchingOlderEntries, olderEntriesFailed, fetchOlderEntries]);
+
   // ALL TIME entries for THIS SITE - used for summary stats (Total Spent, Pending)
   // This ensures the summary shows per-site totals, not group totals
   const { data: allTimeEntriesData } = useCombinedTeaShopEntries(
