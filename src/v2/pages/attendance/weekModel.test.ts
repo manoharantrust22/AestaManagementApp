@@ -242,3 +242,92 @@ describe("review fixes", () => {
     expect(pickHoliday(hs, "2026-11-25", CIVIL)?.id).toBe("s");
   });
 });
+
+describe("local save-test fixes", () => {
+  const market = (date: string) => ({
+    id: `m-${date}`, date, count: 2, rate_per_person: 500, total_cost: 1000, day_units: 1, work_days: 1,
+    is_paid: false, labor_roles: { name: "Helper" },
+  });
+
+  it("tracks today's unpaid work as not-due-yet, so the week is not mistaken for fully paid", () => {
+    const today = "2026-11-25";
+    const w = buildWeek(
+      raw({
+        dailyAttendance: [
+          named({ id: "a", date: today, amount: 900 }),
+          named({ id: "c", date: today, amount: 1000, type: "contract" }),
+          named({ id: "p", date: today, amount: 700, paid: true }),
+          named({ id: "k", date: today, amount: 1200, type: "contract", pkg: "pkg-1" }),
+        ],
+        marketAttendance: [market(today)],
+      }),
+      [], WEEK, today, CIVIL
+    );
+    expect(w.totals.pending).toBe(0);
+    expect(w.totals.unpaidCompany).toBe(0);
+    // unpaid daily 900 + unpaid company 1000 + unpaid market 1000; paid and package rows stay out
+    expect(w.totals.notDueYet).toBe(2900);
+  });
+
+  it("has nothing not-due-yet once the day is in the past (it is pending instead)", () => {
+    const w = buildWeek(
+      raw({ dailyAttendance: [named({ id: "a", date: "2026-11-24", amount: 900 })], marketAttendance: [market("2026-11-24")] }),
+      [], WEEK, "2026-11-25", CIVIL
+    );
+    expect(w.totals.pending).toBe(1900);
+    expect(w.totals.notDueYet).toBe(0);
+  });
+
+  const summary = (o: Record<string, unknown>) => ({ date: "2026-11-23", subcontract_id: null, work_description: null, ...o });
+
+  it("shows the morning plan when the drawer saved the note only inside work_updates", () => {
+    const w = buildWeek(
+      raw({ workSummaries: [summary({ work_updates: { photoCount: 3, morning: { description: "Brick work", photos: [], timestamp: "t" }, evening: null } })] }),
+      [], WEEK, "2026-11-28", CIVIL
+    );
+    expect(day(w, "2026-11-23").workNote).toBe("Brick work");
+    expect(day(w, "2026-11-23").workNoteIsPlan).toBe(true);
+  });
+
+  it("prefers the evening summary over the morning plan", () => {
+    const w = buildWeek(
+      raw({
+        workSummaries: [
+          summary({
+            work_updates: {
+              photoCount: 3,
+              morning: { description: "Brick work", photos: [], timestamp: "t" },
+              evening: { summary: "Brick work finished", completionPercent: 100, photos: [], timestamp: "t" },
+            },
+          }),
+        ],
+      }),
+      [], WEEK, "2026-11-28", CIVIL
+    );
+    expect(day(w, "2026-11-23").workNote).toBe("Brick work finished");
+    expect(day(w, "2026-11-23").workNoteIsPlan).toBe(false);
+  });
+
+  it("treats a blank evening summary as missing and an old-style work_description as work done", () => {
+    const blank = buildWeek(
+      raw({
+        workSummaries: [
+          summary({
+            work_updates: {
+              photoCount: 3,
+              morning: { description: "Cleaning work", photos: [], timestamp: "t" },
+              evening: { summary: "  ", completionPercent: 0, photos: [], timestamp: "t" },
+            },
+          }),
+        ],
+      }),
+      [], WEEK, "2026-11-28", CIVIL
+    );
+    expect(day(blank, "2026-11-23").workNote).toBe("Cleaning work");
+    expect(day(blank, "2026-11-23").workNoteIsPlan).toBe(true);
+
+    const old = buildWeek(raw({ workSummaries: [summary({ work_description: "Column shuttering" })] }), [], WEEK, "2026-11-28", CIVIL);
+    expect(day(old, "2026-11-23").workNote).toBe("Column shuttering");
+    expect(day(old, "2026-11-23").workNoteIsPlan).toBe(false);
+  });
+});

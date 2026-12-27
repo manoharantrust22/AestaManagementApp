@@ -120,7 +120,7 @@ export default function DayDetail({
       )}
 
       {(recorded || day.workNote) && (
-        <Section title="Work done">
+        <Section title={day.workNoteIsPlan ? "Planned work" : "Work done"}>
           <Typography variant="body2" color={day.workNote ? "text.primary" : "text.secondary"}>
             {day.workNote || "No work note yet."}
           </Typography>

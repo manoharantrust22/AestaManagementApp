@@ -20,9 +20,9 @@ export default function InstallPrompt() {
       <Snackbar
         open
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        // Sit just below dialogs/drawers (Snackbar defaults to 1400 > modal 1300),
-        // so this bar never covers a sheet's action buttons.
-        sx={{ mb: 2, zIndex: (t) => t.zIndex.modal - 1 }}
+        // Sit below drawers and bottom sheets (1200) as well as dialogs (1300);
+        // a Snackbar defaults to 1400 and would cover a sheet's action buttons.
+        sx={{ mb: 2, zIndex: (t) => t.zIndex.drawer - 1 }}
       >
         <Alert
           severity="info"
@@ -62,9 +62,9 @@ export default function InstallPrompt() {
       <Snackbar
         open
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        // Sit just below dialogs/drawers (Snackbar defaults to 1400 > modal 1300),
-        // so this bar never covers a sheet's action buttons.
-        sx={{ mb: 2, zIndex: (t) => t.zIndex.modal - 1 }}
+        // Sit below drawers and bottom sheets (1200) as well as dialogs (1300);
+        // a Snackbar defaults to 1400 and would cover a sheet's action buttons.
+        sx={{ mb: 2, zIndex: (t) => t.zIndex.drawer - 1 }}
       >
         <Alert
           severity="info"

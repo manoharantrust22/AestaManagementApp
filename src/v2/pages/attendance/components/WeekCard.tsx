@@ -18,10 +18,13 @@ function parts(t: WeekModel["totals"]): Array<[string, number]> {
   return all.filter(([, v]) => v > 0);
 }
 
-const fullyPaid = (t: WeekModel["totals"]) => t.pending === 0 && t.unpaidCompany === 0 && t.labour > 0;
+const fullyPaid = (t: WeekModel["totals"]) =>
+  t.pending === 0 && t.unpaidCompany === 0 && t.notDueYet === 0 && t.labour > 0;
 
 function SettlePill({ t }: { t: WeekModel["totals"] }) {
   if (t.pending > 0 || t.unpaidCompany > 0) return <Chip size="small" color="warning" label="Not settled" sx={{ height: 22 }} />;
+  // Today's work is recorded but only becomes payable tomorrow — unpaid, yet nothing to settle today.
+  if (t.notDueYet > 0) return <Chip size="small" color="warning" variant="outlined" label="Not paid yet" sx={{ height: 22 }} />;
   if (t.labour > 0) return <Chip size="small" color="success" label="All paid" sx={{ height: 22 }} />;
   return <Chip size="small" variant="outlined" label="Nothing yet" sx={{ height: 22 }} />;
 }

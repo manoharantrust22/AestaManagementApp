@@ -20,6 +20,7 @@ function week(over: Partial<WeekModel["totals"]> = {}, unmarked: string[] = []):
       holidays: 0,
       pending: 2850,
       unpaidCompany: 0,
+      notDueYet: 0,
       ...over,
     },
     unmarkedDates: unmarked,
@@ -63,5 +64,20 @@ describe("WeekCard (full)", () => {
     render(<WeekCard week={week({ pending: 0, unpaidCompany: 1000 })} compact onExpand={() => {}} />);
     expect(screen.queryByText("All paid")).toBeNull();
     expect(screen.getByText("Not settled")).toBeInTheDocument();
+  });
+});
+
+describe("WeekCard when only today's work is unpaid", () => {
+  const todayOnly = () => week({ pending: 0, notDueYet: 2350 }, ["2026-11-16"]);
+
+  it("does not claim the week is all paid", () => {
+    render(<WeekCard week={todayOnly()} compact onExpand={() => {}} />);
+    expect(screen.queryByText("All paid")).toBeNull();
+    expect(screen.getByText("Not paid yet")).toBeInTheDocument();
+  });
+
+  it("keeps asking about unmarked working days", () => {
+    render(<WeekCard week={todayOnly()} compact onExpand={() => {}} />);
+    expect(screen.getByText(/1 working day not marked/)).toBeInTheDocument();
   });
 });

@@ -157,7 +157,9 @@ export default function V2Shell({ children }: { children: ReactNode }) {
         position="fixed"
         color="inherit"
         elevation={0}
-        sx={{ borderBottom: 1, borderColor: "divider", zIndex: (t) => t.zIndex.drawer + 1 }}
+        // Default app-bar layer (below drawers): a day drawer must be able to cover this bar,
+        // otherwise the bar hides the drawer's title and close button.
+        sx={{ borderBottom: 1, borderColor: "divider" }}
       >
         <Toolbar variant="dense" sx={{ gap: 1, minHeight: 52 }}>
           <IconButton
@@ -219,7 +221,7 @@ export default function V2Shell({ children }: { children: ReactNode }) {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         sx={{ display: { md: "none" } }}
-        PaperProps={{ sx: { width: 264, pt: "52px" } }}
+        PaperProps={{ sx: { width: 264 } }}
       >
         <NavList label="Main menu" pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
       </Drawer>

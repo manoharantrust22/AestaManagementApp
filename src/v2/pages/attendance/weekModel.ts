@@ -78,7 +78,11 @@ export interface DayModel {
   cost: number;
   pending: number;
   unpaidCompany: number;
+  /** Unpaid daily / market / company pay dated today or later: recorded, but not owed until tomorrow. */
+  notDueYet: number;
   workNote: string | null;
+  /** True when `workNote` is only the morning plan (no work-done note yet). */
+  workNoteIsPlan: boolean;
   named: NamedEntry[];
   marketGroups: MarketGroup[];
 }
@@ -96,6 +100,8 @@ export interface WeekTotals {
   pending: number;
   /** Unpaid company (contract-type) pay before today — not in `pending`, but the week isn't "all paid". */
   unpaidCompany: number;
+  /** Unpaid pay recorded for today (not owed until tomorrow) — the week isn't "all paid" either. */
+  notDueYet: number;
 }
 
 export interface WeekModel {
@@ -160,6 +166,19 @@ export function pickHoliday<H extends { date: string; trade_category_id?: string
 /** Same rule as the old page's settled lock (AttendanceDrawer): paid flag OR attached to a settlement. */
 const isPaidRow = (r: any): boolean => !!r.is_paid || r.settlement_group_id != null;
 
+const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
+
+/**
+ * The drawer keeps the notes inside `work_updates` (morning plan / evening summary);
+ * `work_description` is the older single field. Work done wins over the plan.
+ */
+function pickWorkNote(s: any): { text: string | null; isPlan: boolean } {
+  const done = text(s.work_updates?.evening?.summary) ?? text(s.work_description);
+  if (done) return { text: done, isPlan: false };
+  const plan = text(s.work_updates?.morning?.description);
+  return { text: plan, isPlan: !!plan };
+}
+
 export function buildWeek(
   raw: RawAttendanceData,
   holidays: HolidayRow[],
@@ -169,9 +188,9 @@ export function buildWeek(
   siteStartDate: string | null = null
 ): WeekModel {
   const tea = teaByDate(raw);
-  const notes = new Map<string, string | null>();
+  const notes = new Map<string, { text: string | null; isPlan: boolean }>();
   for (const s of raw.workSummaries ?? []) {
-    if (s.subcontract_id == null) notes.set(s.date, s.work_description ?? null);
+    if (s.subcontract_id == null) notes.set(s.date, pickWorkNote(s));
   }
 
   const days: DayModel[] = [];
@@ -216,13 +235,15 @@ export function buildWeek(
     const dayTea = tea.get(date) ?? 0;
     // Salary Settlements only counts days before today (get_payments_ledger: date < CURRENT_DATE).
     const owedYet = date < today;
-    const pending = owedYet
-      ? named.filter((n) => n.kind === "daily" && !n.paid).reduce((a, n) => a + n.amount, 0) +
-        marketGroups.filter((g) => !g.paid && !g.onPackage).reduce((a, g) => a + g.amount, 0)
-      : 0;
-    const unpaidCompany = owedYet
-      ? named.filter((n) => n.kind === "company" && !n.paid).reduce((a, n) => a + n.amount, 0)
-      : 0;
+    const unpaidDailyAndMarket =
+      named.filter((n) => n.kind === "daily" && !n.paid).reduce((a, n) => a + n.amount, 0) +
+      marketGroups.filter((g) => !g.paid && !g.onPackage).reduce((a, g) => a + g.amount, 0);
+    const unpaidCompanyAnyDay = named
+      .filter((n) => n.kind === "company" && !n.paid)
+      .reduce((a, n) => a + n.amount, 0);
+    const pending = owedYet ? unpaidDailyAndMarket : 0;
+    const unpaidCompany = owedYet ? unpaidCompanyAnyDay : 0;
+    const notDueYet = owedYet ? 0 : unpaidDailyAndMarket + unpaidCompanyAnyDay;
     const marketCount = marketGroups.reduce((a, g) => a + g.count, 0);
     const manDays =
       named.reduce((a, n) => a + n.units, 0) + marketGroups.reduce((a, g) => a + g.count * g.units, 0);
@@ -256,7 +277,9 @@ export function buildWeek(
       cost: daily + company + taskWork + market,
       pending,
       unpaidCompany,
-      workNote: notes.get(date) ?? null,
+      notDueYet,
+      workNote: notes.get(date)?.text ?? null,
+      workNoteIsPlan: notes.get(date)?.isPlan ?? false,
       named,
       marketGroups,
     });
@@ -278,6 +301,7 @@ export function buildWeek(
       holidays: days.filter((d) => d.status === "holiday").length,
       pending: total("pending"),
       unpaidCompany: total("unpaidCompany"),
+      notDueYet: total("notDueYet"),
     },
     unmarkedDates: days.filter((d) => d.status === "unmarked").map((d) => d.date),
   };

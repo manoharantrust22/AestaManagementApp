@@ -68,4 +68,11 @@ describe("V2Shell", () => {
     expect(screen.getByTestId("stale-snackbar")).toBeInTheDocument();
     expect(screen.getByTestId("degraded-snackbar")).toBeInTheDocument();
   });
+
+  it("keeps the top bar below the drawer layer, so a day drawer's title and close button stay visible", () => {
+    render(<V2Shell><p>page</p></V2Shell>);
+    const bar = screen.getByRole("banner");
+    // MUI drawers (the attendance day drawer, the phone menu) sit at z-index 1200.
+    expect(Number(getComputedStyle(bar).zIndex)).toBeLessThan(1200);
+  });
 });

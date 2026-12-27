@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Box,
   TextField,
@@ -47,10 +47,19 @@ export default function FullDayUpdateForm({
   const [description, setDescription] = useState(
     initialData?.morning?.description || ""
   );
+  // The evening update (summary, progress, photos) is not editable here. Keep it as it was
+  // loaded, so opening a closed day in Edit mode does not wipe what was written in the evening.
+  const savedEvening = useRef(initialData?.evening ?? null);
+  // When the day has only evening photos, the gallery below shows those; they stay evening photos.
+  const galleryIsEvening = useRef(
+    !initialData?.morning?.photos?.length && !!initialData?.evening?.photos?.length
+  );
   // Combine morning and evening photos into a single gallery
   const [photoSlots, setPhotoSlots] = useState<PhotoSlotState[]>(() => {
     // Prefer morning photos, but fall back to evening photos if morning is empty
-    const photos = initialData?.morning?.photos || initialData?.evening?.photos || [];
+    const photos = galleryIsEvening.current
+      ? initialData?.evening?.photos ?? []
+      : initialData?.morning?.photos ?? [];
     return photos.length > 0
       ? photosToPhotoSlots(photos, photoCount)
       : createPhotoSlots(photoCount);
@@ -77,18 +86,28 @@ export default function FullDayUpdateForm({
   // Emit changes to parent
   useEffect(() => {
     const photos = photoSlotsToPhotos(photoSlots);
-    if (!description.trim() && photos.length === 0) {
+    const morningPhotos = galleryIsEvening.current ? [] : photos;
+    const evening = savedEvening.current
+      ? {
+          ...savedEvening.current,
+          photos: galleryIsEvening.current ? photos : savedEvening.current.photos,
+        }
+      : null;
+    const hasMorning = !!description.trim() || morningPhotos.length > 0;
+    if (!hasMorning && !evening) {
       onChangeRef.current(null);
     } else {
-      // Store as morning data for consistency
       onChangeRef.current({
         photoCount,
-        morning: {
-          description: description.trim(),
-          photos,
-          timestamp: new Date().toISOString(),
-        },
-        evening: null,
+        // The single description field is stored as morning data for consistency
+        morning: hasMorning
+          ? {
+              description: description.trim(),
+              photos: morningPhotos,
+              timestamp: new Date().toISOString(),
+            }
+          : null,
+        evening,
       });
     }
   }, [description, photoSlots, photoCount]);
