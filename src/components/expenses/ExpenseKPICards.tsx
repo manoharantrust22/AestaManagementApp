@@ -228,17 +228,17 @@ function TotalSpentCard({
 }
 
 function CashPositionCard({
-  netInHand,
   clientPaid,
-  totalSpent,
+  allTimeSpent,
   onContractsClick,
 }: {
-  netInHand: number;
   clientPaid: number;
-  totalSpent: number;
+  /** Undefined until the all-time figure is known. */
+  allTimeSpent: number | undefined;
   onContractsClick?: () => void;
 }) {
-  const isPositive = netInHand >= 0;
+  const balance = allTimeSpent == null ? null : clientPaid - allTimeSpent;
+  const isPositive = balance == null || balance >= 0;
 
   return (
     <KPICard label="Cash Position">
@@ -246,7 +246,9 @@ function CashPositionCard({
         <Typography
           variant="h5"
           fontWeight={700}
-          color={isPositive ? "success.main" : "error.main"}
+          color={
+            balance == null ? "text.disabled" : isPositive ? "success.main" : "error.main"
+          }
           sx={{
             fontVariantNumeric: "tabular-nums",
             letterSpacing: -0.4,
@@ -254,19 +256,20 @@ function CashPositionCard({
             fontSize: { xs: "1.05rem", md: "1.5rem" },
           }}
         >
-          {isPositive ? "+" : "−"}
-          {formatCompact(Math.abs(netInHand))}
+          {balance == null
+            ? "—"
+            : `${isPositive ? "+" : "−"}${formatCompact(balance)}`}
         </Typography>
       </Box>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-        collected − spent
+        collected − spent · all time
       </Typography>
       <Typography
         variant="caption"
         color="text.secondary"
         sx={{ mt: 0.5, fontVariantNumeric: "tabular-nums" }}
       >
-        {formatCompact(clientPaid)} in / {formatCompact(totalSpent)} out
+        {formatCompact(clientPaid)} in / {allTimeSpent == null ? "—" : formatCompact(allTimeSpent)} out
       </Typography>
       {onContractsClick && (
         <Box
@@ -395,7 +398,10 @@ function BurnRateCard({
 // ─── Main export ─────────────────────────────────────────────────────────────
 
 export interface ExpenseKPICardsProps {
+  /** Spend within the page's date range. */
   total: number;
+  /** Spend over the whole life of the site, for the cash position. */
+  allTimeSpent: number | undefined;
   totalCount: number;
   financial: SiteFinancialSummary | null | undefined;
   isFinancialLoading?: boolean;
@@ -405,6 +411,7 @@ export interface ExpenseKPICardsProps {
 
 export function ExpenseKPICards({
   total,
+  allTimeSpent,
   totalCount,
   financial,
   isFinancialLoading,
@@ -423,7 +430,6 @@ export function ExpenseKPICards({
     );
   }
 
-  const netInHand = financial?.netInHand ?? 0;
   const clientPaid = financial?.clientPaid ?? 0;
   const totalContract = financial?.totalContract ?? 0;
   const progressPct = financial?.progressPct ?? 0;
@@ -439,9 +445,8 @@ export function ExpenseKPICards({
       </Grid>
       <Grid size={{ xs: 6, md: 3 }}>
         <CashPositionCard
-          netInHand={netInHand}
           clientPaid={clientPaid}
-          totalSpent={total}
+          allTimeSpent={allTimeSpent}
           onContractsClick={onContractsClick}
         />
       </Grid>

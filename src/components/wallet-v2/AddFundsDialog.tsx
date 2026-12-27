@@ -69,7 +69,11 @@ export default function AddFundsDialog({
   const isReturn = mode === "return";
 
   const { sites } = useSitesData();
-  const activeSites = sites.filter((s) => s.status === "active");
+  // A closed site stays selectable when the dialog was opened for it, so its
+  // remaining wallet balance can still be settled.
+  const activeSites = sites.filter(
+    (s) => s.status === "active" || s.id === lockedSiteId,
+  );
 
   const [siteId, setSiteId] = useState<string>(lockedSiteId ?? "");
   const [amount, setAmount] = useState("");

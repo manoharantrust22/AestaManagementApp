@@ -88,6 +88,7 @@ import {
   useExpenseTradeSummary,
 } from "@/hooks/queries/useExpensesData";
 import { useExpensePageKPIs, computeBurnRate } from "@/hooks/queries/useExpensePageKPIs";
+import { useSiteAllTimeSpend } from "@/hooks/queries/useSiteAllTimeSpend";
 import { ExpenseKPICards } from "@/components/expenses/ExpenseKPICards";
 import { MoneyBreakdownCard } from "@/components/expenses/MoneyBreakdownCard";
 import { TradeMetricCards } from "@/components/expenses/TradeMetricCards";
@@ -433,7 +434,7 @@ export default function ExpensesPageV2() {
   }, [fetchSubcontracts, selectedSite?.id, subcontractsLoadedForSite, subcontractsLoading]);
 
   // Data hooks
-  const { expenses, summary, isLoading, canLoadMore, loadMore, refetch } =
+  const { expenses, summary, isLoading, canLoadMore, loadMore, refetch: refetchExpenses } =
     useExpensesData({
       siteId: selectedSite?.id ?? null,
       dateFrom: dateFrom ?? null,
@@ -486,6 +487,11 @@ export default function ExpensesPageV2() {
   );
 
   const { data: financial, isLoading: financialLoading } = useExpensePageKPIs(selectedSite?.id);
+  const { data: allTimeSpent, refetch: refetchAllTimeSpent } = useSiteAllTimeSpend(selectedSite?.id);
+  const refetch = useCallback(
+    () => Promise.all([refetchExpenses(), refetchAllTimeSpent()]),
+    [refetchExpenses, refetchAllTimeSpent],
+  );
   const { data: siteTrades } = useSiteTrades(selectedSite?.id);
   const { data: tradeSummary = [], isLoading: tradeSummaryLoading } = useExpenseTradeSummary(
     selectedSite?.id,
@@ -1898,6 +1904,7 @@ export default function ExpensesPageV2() {
               <>
                 <ExpenseKPICards
                   total={totalAmount}
+                  allTimeSpent={allTimeSpent}
                   totalCount={totalCount}
                   financial={financial}
                   isFinancialLoading={financialLoading}
@@ -1928,6 +1935,7 @@ export default function ExpensesPageV2() {
           <>
             <ExpenseKPICards
               total={totalAmount}
+              allTimeSpent={allTimeSpent}
               totalCount={totalCount}
               financial={financial}
               isFinancialLoading={financialLoading}

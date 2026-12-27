@@ -77,7 +77,9 @@ export async function getWalletBalance(
 
 /** All sites of the engineer's company, each row decorated with the engineer's
  *  current pool for that site (zero when no ledger row exists yet). The office
- *  detail panel renders one balance card per element. Inactive sites are excluded. */
+ *  detail panel renders one balance card per element. A site that is no longer active is included
+ *  only while the engineer still has a balance there, so closing a site never
+ *  hides money. */
 export async function getEngineerSiteBalances(
   supabase: SupabaseClient,
   userId: string,
@@ -89,7 +91,6 @@ export async function getEngineerSiteBalances(
         .from("sites")
         .select("id, name, status")
         .eq("company_id", companyId)
-        .eq("status", "active")
         .order("name", { ascending: true }),
       supabase
         .from("v_engineer_wallet_balance")
@@ -115,7 +116,12 @@ export async function getEngineerSiteBalances(
     });
   }
 
-  return (sites ?? []).map((s) => {
+  const visibleSites = (sites ?? []).filter(
+    (s) =>
+      s.status === "active" || (balanceMap.get(s.id as string)?.balance ?? 0) !== 0
+  );
+
+  return visibleSites.map((s) => {
     const existing = balanceMap.get(s.id as string);
     return existing
       ? { ...existing, site_name: s.name as string }
@@ -295,7 +301,6 @@ export async function getWalletEnabledEngineers(
       .from("sites")
       .select("id, name, status")
       .eq("company_id", companyId)
-      .eq("status", "active")
       .order("name", { ascending: true }),
   ]);
 
@@ -314,12 +319,14 @@ export async function getWalletEnabledEngineers(
   if (balErr) throw balErr;
 
   // Build a per-engineer site balance map, defaulting every active site to zero.
-  const siteList = (sites ?? []) as { id: string; name: string }[];
+  // Names come from every site, so a balance on a closed site keeps its name.
+  const siteList = (sites ?? []) as { id: string; name: string; status: string }[];
+  const activeSites = siteList.filter((s) => s.status === "active");
   const perEngineerSites = new Map<string, Map<string, EngineerSiteBalance>>();
 
   for (const m of members) {
     const init = new Map<string, EngineerSiteBalance>();
-    for (const s of siteList) {
+    for (const s of activeSites) {
       init.set(s.id, {
         site_id: s.id,
         site_name: s.name,
@@ -337,6 +344,8 @@ export async function getWalletEnabledEngineers(
     const userMap = perEngineerSites.get(b.user_id as string);
     if (!userMap) continue;
     const existing = userMap.get(b.site_id as string);
+    // Closed site with nothing left on it: leave it out of the breakdown.
+    if (!existing && Number(b.balance ?? 0) === 0) continue;
     const siteName =
       siteList.find((s) => s.id === b.site_id)?.name ?? existing?.site_name ?? "";
     userMap.set(b.site_id as string, {
