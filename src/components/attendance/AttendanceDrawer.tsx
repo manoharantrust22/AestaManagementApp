@@ -72,6 +72,7 @@ import { useSubcontractMeta } from "@/hooks/queries/useSubcontractMeta";
 import { useTaskWorkPackages } from "@/hooks/queries/useTaskWorkPackages";
 import { useMoveSettledDayToPackage } from "@/hooks/mutations/useMoveSettledDayToPackage";
 import { scopedLaborerIds } from "@/lib/workforce/laborerScope";
+import { syncDayLaborExpense } from "@/lib/attendance/laborExpenseSync";
 import AttendanceSaveConfirmDialog from "./AttendanceSaveConfirmDialog";
 import { WorkUpdatesSection } from "./work-updates";
 import SectionAutocomplete from "../common/SectionAutocomplete";
@@ -2091,60 +2092,17 @@ export default function AttendanceDrawer({
 
           // Only create expense if we have a valid category
           if (categoryId) {
-            // Delete existing labor expense for this date
-            await (supabase.from("expenses") as any)
-              .delete()
-              .eq("site_id", siteId)
-              .eq("date", selectedDate)
-              .eq("module", "labor");
-
-            const { data: expenseData, error: expenseError } = await (
-              supabase.from("expenses") as any
-            )
-              .insert({
-                module: "labor",
-                category_id: categoryId,
-                date: selectedDate,
-                amount: totalAmount,
-                site_id: siteId,
-                section_id: wholeContract ? null : (sectionId || null),
-                description: `Daily labor - ${
-                  summary.totalCount
-                } laborers (Salary: ₹${summary.totalSalary.toLocaleString()})`,
-                payment_mode: "cash",
-                is_recurring: false,
-                is_cleared: false,
-                entered_by: userProfile?.name || "Unknown",
-                entered_by_user_id: userProfile?.id || null,
-              })
-              .select()
-              .single();
-
-            if (expenseError) {
-              console.error("Error creating expense:", expenseError);
-            } else if (expenseData) {
-              // Try to sync - ignore errors
-              try {
-                await (supabase.from("attendance_expense_sync") as any).upsert(
-                  {
-                    attendance_date: selectedDate,
-                    site_id: siteId,
-                    expense_id: expenseData.id,
-                    total_laborers: summary.totalCount,
-                    total_work_days: summary.totalCount,
-                    total_amount: totalAmount,
-                    synced_by: userProfile?.name || "Unknown",
-                    synced_by_user_id: userProfile?.id || null,
-                  },
-                  { onConflict: "attendance_date,site_id" }
-                );
-              } catch (syncErr) {
-                console.warn(
-                  "Expense sync table error (non-critical):",
-                  syncErr
-                );
-              }
-            }
+            await syncDayLaborExpense(supabase, {
+              siteId,
+              date: selectedDate,
+              categoryId,
+              sectionId: wholeContract ? null : (sectionId || null),
+              amount: totalAmount,
+              totalSalary: summary.totalSalary,
+              laborerCount: summary.totalCount,
+              userName: userProfile?.name || null,
+              userId: userProfile?.id || null,
+            });
           }
         }
       } catch (expenseErr) {
