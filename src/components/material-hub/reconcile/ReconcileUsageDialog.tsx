@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useMemo, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -350,7 +351,7 @@ export default function ReconcileUsageDialog({
   useEffect(() => {
     if (open) {
       _seq = 0;
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayIST();
       setPeriods([newPeriod(sites.map((s) => s.id), today)]);
       setStep(0);
       setCommitted(false);
@@ -591,7 +592,7 @@ export default function ReconcileUsageDialog({
             {membership?.groupName ?? "Cluster"} · group stock only · own-site purchases are excluded
           </Typography>
         </Box>
-        <IconButton onClick={onClose} sx={{ position: "absolute", right: 8, top: 8 }} size="small">
+        <IconButton aria-label="Close" onClick={onClose} sx={{ position: "absolute", right: 8, top: 8 }} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -667,7 +668,7 @@ export default function ReconcileUsageDialog({
                     Period {idx + 1}
                   </Typography>
                   {periods.length > 1 && (
-                    <IconButton size="small" onClick={() => setPeriods((ps) => ps.filter((x) => x.id !== p.id))}>
+                    <IconButton aria-label="Delete" size="small" onClick={() => setPeriods((ps) => ps.filter((x) => x.id !== p.id))}>
                       <DeleteIcon fontSize="small" />
                     </IconButton>
                   )}
@@ -742,7 +743,7 @@ export default function ReconcileUsageDialog({
             <Button
               startIcon={<AddIcon />}
               size="small"
-              onClick={() => setPeriods((ps) => [...ps, newPeriod(sites.map((s) => s.id), ps[ps.length - 1]?.asOfDate ?? new Date().toISOString().slice(0, 10))])}
+              onClick={() => setPeriods((ps) => [...ps, newPeriod(sites.map((s) => s.id), ps[ps.length - 1]?.asOfDate ?? todayIST())])}
             >
               Add another period
             </Button>

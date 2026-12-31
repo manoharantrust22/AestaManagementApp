@@ -88,7 +88,7 @@ export default function SettlementsFilterBar({
             ),
             endAdornment: filter.search ? (
               <InputAdornment position="end">
-                <IconButton size="small" onClick={() => update({ search: "" })}>
+                <IconButton aria-label="Clear" size="small" onClick={() => update({ search: "" })}>
                   <ClearIcon fontSize="small" />
                 </IconButton>
               </InputAdornment>
@@ -242,7 +242,7 @@ export default function SettlementsFilterBar({
               ),
               endAdornment: filter.search ? (
                 <InputAdornment position="end">
-                  <IconButton size="small" onClick={() => update({ search: "" })}>
+                  <IconButton aria-label="Clear" size="small" onClick={() => update({ search: "" })}>
                     <ClearIcon fontSize="small" />
                   </IconButton>
                 </InputAdornment>

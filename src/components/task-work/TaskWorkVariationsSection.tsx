@@ -139,7 +139,7 @@ export default function TaskWorkVariationsSection({
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                     <Chip size="small" label={chip.label} color={chip.color} />
                     {canEdit && (
-                      <IconButton
+                      <IconButton aria-label="Delete"
                         size="small"
                         color="error"
                         onClick={() => deleteMut.mutate({ id: v.id, packageId, siteId })}

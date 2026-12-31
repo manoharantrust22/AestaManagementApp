@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { verifyAdminAccess } from "@/lib/auth/admin";
+import { createClient } from "@/lib/supabase/server";
 
 // This API route backfills settlement_group_id for paid attendance records
 // that don't have a settlement_group_id set (legacy data)
 
 export async function POST(req: NextRequest) {
+  // Runs with the service role across every site, so only an admin may start it.
+  const access = await verifyAdminAccess(await createClient());
+  if (!access.authorized) {
+    return NextResponse.json({ error: access.error }, { status: 403 });
+  }
+
   try {
     // Use admin client with service role key
     const supabase = createAdminClient();
@@ -191,6 +199,12 @@ export async function POST(req: NextRequest) {
 
 // GET endpoint to check status (how many records need backfill)
 export async function GET() {
+  // Runs with the service role across every site, so only an admin may start it.
+  const access = await verifyAdminAccess(await createClient());
+  if (!access.authorized) {
+    return NextResponse.json({ error: access.error }, { status: 403 });
+  }
+
   try {
     const supabase = createAdminClient();
 

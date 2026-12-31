@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import React, { useState } from "react";
 import {
   Dialog,
@@ -50,7 +51,7 @@ export function RecordPriceDialog({
   const [brandId, setBrandId] = useState<string>("");
   const [price, setPrice] = useState<string>("");
   const [date, setDate] = useState<string>(
-    () => new Date().toISOString().split("T")[0]
+    () => todayIST()
   );
   const [quantity, setQuantity] = useState<string>("");
   const [source, setSource] = useState<PriceSource>("manual");
@@ -61,7 +62,7 @@ export function RecordPriceDialog({
     setVariantId("");
     setBrandId("");
     setPrice("");
-    setDate(new Date().toISOString().split("T")[0]);
+    setDate(todayIST());
     setQuantity("");
     setSource("manual");
     setNotes("");

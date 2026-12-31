@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalDateString, todayIST } from "@/lib/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import dayjs from "dayjs";
@@ -675,7 +676,7 @@ export function useOngoingRentals(siteId: string) {
 
 export function useOverdueRentals(siteId: string) {
   const supabase = createClient();
-  const today = new Date().toISOString().split("T")[0];
+  const today = todayIST();
 
   return useQuery({
     queryKey: rentalQueryKeys.orders.overdue(siteId),
@@ -1423,7 +1424,7 @@ export function useRentalPriceHistory(
 
 export function useRentalSummary(siteId: string) {
   const supabase = createClient();
-  const today = new Date().toISOString().split("T")[0];
+  const today = todayIST();
 
   return useQuery({
     queryKey: rentalQueryKeys.summary(siteId),
@@ -1729,7 +1730,7 @@ export function useRentalCostCalculation(
 
     const displayDate = isCompleted && order.actual_return_date
       ? order.actual_return_date
-      : now.toISOString().split("T")[0];
+      : toLocalDateString(now);
 
     return {
       orderId: order.id,
@@ -2150,7 +2151,7 @@ export function useCreateHistoricalRental() {
       const outboundAmount = outbound?.amount ?? 0;
 
       const isDraft = data.status === "draft";
-      const todayStr = new Date().toISOString().split("T")[0];
+      const todayStr = todayIST();
       const { data: order, error: orderError } = await supabase
         .from("rental_orders")
         .insert({

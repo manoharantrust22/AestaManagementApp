@@ -115,7 +115,7 @@ export default function ExpensesFilterBar(props: ExpensesFilterBarProps) {
           ),
           endAdornment: localSearch ? (
             <InputAdornment position="end">
-              <IconButton size="small" onClick={() => onLocalChange("")}>
+              <IconButton aria-label="Clear" size="small" onClick={() => onLocalChange("")}>
                 <Clear sx={{ fontSize: 16 }} />
               </IconButton>
             </InputAdornment>

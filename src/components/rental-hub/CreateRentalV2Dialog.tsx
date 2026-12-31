@@ -420,7 +420,7 @@ export default function CreateRentalV2Dialog({
             One unified form. Toggle &quot;Already happened?&quot; for backfill.
           </Typography>
         </Box>
-        <IconButton onClick={onClose} disabled={busy} size="small">
+        <IconButton aria-label="Close" onClick={onClose} disabled={busy} size="small">
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
@@ -774,7 +774,7 @@ export default function CreateRentalV2Dialog({
                     )}
 
                     {/* Remove */}
-                    <IconButton
+                    <IconButton aria-label="Delete"
                       onClick={() => removeItem(idx)}
                       disabled={items.length === 1}
                       size="small"

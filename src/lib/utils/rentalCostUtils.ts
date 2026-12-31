@@ -1,3 +1,4 @@
+import { toLocalDateString } from "@/lib/utils/localDate";
 import type { RentalReturn } from "@/types/rental.types";
 
 interface CostItem {
@@ -43,7 +44,7 @@ export function calculateExpectedRemaining(
   expectedReturnDate: string,
   today: Date = new Date()
 ): number {
-  const todayStr = today.toISOString().split("T")[0];
+  const todayStr = toLocalDateString(today);
   const daysRemaining = Math.max(0, daysBetween(todayStr, new Date(expectedReturnDate)));
 
   return items.reduce((total, item) => {

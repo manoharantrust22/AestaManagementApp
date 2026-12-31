@@ -293,7 +293,7 @@ export default function BrandVariantEditor({
                     </Typography>
                   )}
 
-                  <IconButton
+                  <IconButton aria-label="Delete"
                     size="small"
                     onClick={() => {
                       // Delete all variants of this brand
@@ -335,7 +335,7 @@ export default function BrandVariantEditor({
                                   borderColor: "divider",
                                 }}
                               />
-                              <IconButton
+                              <IconButton aria-label="Close"
                                 size="small"
                                 onClick={() => {
                                   if (mainVariant) {

@@ -462,7 +462,7 @@ export default function AddVendorToMaterialDialog({
             for {material?.name}
           </Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

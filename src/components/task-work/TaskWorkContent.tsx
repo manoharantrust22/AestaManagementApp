@@ -179,17 +179,17 @@ export default function TaskWorkContent() {
         size: isMobile ? 110 : 150,
         Cell: ({ row }) => (
           <Box sx={{ display: "flex", gap: 0.25 }}>
-            <IconButton size="small" onClick={() => setDetail(row.original)}>
+            <IconButton aria-label="View" size="small" onClick={() => setDetail(row.original)}>
               <Visibility fontSize="small" />
             </IconButton>
-            <IconButton
+            <IconButton aria-label="Edit"
               size="small"
               onClick={() => openEdit(row.original)}
               disabled={!canEdit}
             >
               <Edit fontSize="small" />
             </IconButton>
-            <IconButton
+            <IconButton aria-label="Delete"
               size="small"
               color="error"
               onClick={() => handleDelete(row.original)}

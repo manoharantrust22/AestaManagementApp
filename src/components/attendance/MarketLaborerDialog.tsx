@@ -187,7 +187,7 @@ export default function MarketLaborerDialog({
         <Typography variant="h6" component="span" fontWeight={600}>
           Add Market Laborers
         </Typography>
-        <IconButton size="small" onClick={onClose}>
+        <IconButton aria-label="Close" size="small" onClick={onClose}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -240,7 +240,7 @@ export default function MarketLaborerDialog({
                 Group {index + 1}
               </Typography>
               {groups.length > 1 && (
-                <IconButton
+                <IconButton aria-label="Delete"
                   size="small"
                   color="error"
                   onClick={() => handleRemoveGroup(group.id)}

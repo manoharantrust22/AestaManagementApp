@@ -93,6 +93,7 @@ import { ExpenseKPICards } from "@/components/expenses/ExpenseKPICards";
 import { MoneyBreakdownCard } from "@/components/expenses/MoneyBreakdownCard";
 import { TradeMetricCards } from "@/components/expenses/TradeMetricCards";
 import RentalExpenseInspectPane from "@/components/expenses/RentalExpenseInspectPane";
+import UncountedPurchasesNotice from "@/components/expenses/UncountedPurchasesNotice";
 import { UnlinkedLinkPopper } from "@/components/expenses/UnlinkedLinkPopper";
 import { useSiteTrades } from "@/hooks/queries/useTrades";
 import { resolveRefAction } from "./refActions";
@@ -1124,7 +1125,7 @@ export default function ExpensesPageV2() {
               ),
               endAdornment: search ? (
                 <InputAdornment position="end">
-                  <IconButton size="small" onClick={() => setSearch("")}>
+                  <IconButton aria-label="Close" size="small" onClick={() => setSearch("")}>
                     <Close sx={{ fontSize: 14 }} />
                   </IconButton>
                 </InputAdornment>
@@ -1892,6 +1893,7 @@ export default function ExpensesPageV2() {
             </Box>
           </Alert>
         )}
+        <UncountedPurchasesNotice siteId={selectedSite?.id} />
         {isMobile ? (
           /* Mobile layout: two-tab */
           <>
@@ -2134,7 +2136,7 @@ export default function ExpensesPageV2() {
               <ContractIcon color="primary" />
               <Typography variant="h6" fontWeight={600}>Subcontracts Summary</Typography>
             </Box>
-            <IconButton onClick={() => setSubcontractDrawerOpen(false)} size="small"><Close /></IconButton>
+            <IconButton aria-label="Close" onClick={() => setSubcontractDrawerOpen(false)} size="small"><Close /></IconButton>
           </Box>
           <Divider sx={{ mb: 3 }} />
           {subcontractsLoading ? (
@@ -2164,7 +2166,7 @@ export default function ExpensesPageV2() {
                       <Typography variant="subtitle2" fontWeight={600}>{sc.title}</Typography>
                       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                         <Chip label={sc.status.toUpperCase()} size="small" color={sc.status === "active" ? "success" : "warning"} variant="outlined" />
-                        <IconButton size="small" onClick={() => router.push("/site/trades?view=table")} title="View subcontract details"><OpenInNew fontSize="small" /></IconButton>
+                        <IconButton aria-label="Open" size="small" onClick={() => router.push("/site/trades?view=table")} title="View subcontract details"><OpenInNew fontSize="small" /></IconButton>
                       </Box>
                     </Box>
                     <Box sx={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
@@ -2211,7 +2213,7 @@ export default function ExpensesPageV2() {
         <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <Typography variant="h6">Filters</Typography>
-            <IconButton onClick={() => setMobileFilterSheetOpen(false)} size="small">
+            <IconButton aria-label="Close" onClick={() => setMobileFilterSheetOpen(false)} size="small">
               <Close />
             </IconButton>
           </Box>

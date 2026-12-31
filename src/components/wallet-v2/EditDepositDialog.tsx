@@ -272,7 +272,7 @@ export default function EditDepositDialog({
             {engineerName} · {siteName}
           </Typography>
         </Box>
-        <IconButton onClick={handleClose} disabled={isSubmitting}>
+        <IconButton aria-label="Close" onClick={handleClose} disabled={isSubmitting}>
           <Close />
         </IconButton>
       </DialogTitle>

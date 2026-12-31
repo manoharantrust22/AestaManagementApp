@@ -1,5 +1,8 @@
 "use client";
 
+import { PossibleDuplicateNotice } from "@/components/common/PossibleDuplicateNotice";
+import dayjs from "dayjs";
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -167,8 +170,14 @@ export default function MaterialSettlementDialog({
 
   // Form state
   const [settlementDate, setSettlementDate] = useState(
-    new Date().toISOString().split("T")[0]
+    todayIST()
   );
+  // Settling an old purchase: today's date would book the expense in the wrong month.
+  const purchasedOn = purchase?.purchase_date || purchaseOrder?.order_date || null;
+  const lateDateHint =
+    purchasedOn && settlementDate && settlementDate.slice(0, 7) > purchasedOn.slice(0, 7)
+      ? `Bought on ${dayjs(purchasedOn).format("D MMM YYYY")}. If it was paid earlier, enter that day so it counts in the right month.`
+      : undefined;
   const [paymentMode, setPaymentMode] = useState<MaterialPaymentMode>("upi");
   // Phase 4: PayerSourceInput supports both single-source and 2-3-row split mode.
   // Replaces the legacy { payerSource, payerName } pair.
@@ -223,7 +232,7 @@ export default function MaterialSettlementDialog({
         setSettlementDate(
           existingDate
             ? existingDate.split("T")[0]
-            : new Date().toISOString().split("T")[0]
+            : todayIST()
         );
         setPaymentMode((purchase.payment_mode as MaterialPaymentMode) || "upi");
         setPayer(payerInputFromExpense(purchase));
@@ -240,7 +249,7 @@ export default function MaterialSettlementDialog({
         return;
       }
 
-      setSettlementDate(new Date().toISOString().split("T")[0]);
+      setSettlementDate(todayIST());
       setPaymentMode(isSiteEngineer ? "cash" : "upi");
       setPayer({ mode: "single", source: "own_money" });
       setPaymentReference("");
@@ -844,8 +853,17 @@ export default function MaterialSettlementDialog({
           onChange={(e) => setSettlementDate(e.target.value)}
           fullWidth
           size="small"
+          helperText={lateDateHint}
           sx={{ mb: 2 }}
           slotProps={{ inputLabel: { shrink: true } }}
+        />
+
+        <PossibleDuplicateNotice
+          siteId={payingSiteId || purchase?.site_id || selectedSite?.id}
+          amount={Number(amountPaid || 0)}
+          date={settlementDate}
+          excludeId={purchase?.id}
+          enabled={open}
         />
 
         {/* Payment Mode — engineers are locked to wallet; admins see full selector */}

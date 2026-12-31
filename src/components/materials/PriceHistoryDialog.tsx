@@ -153,7 +153,7 @@ export default function PriceHistoryDialog({
         }}
       >
         <Typography variant="h6" component="span">Price History: {materialName}</Typography>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

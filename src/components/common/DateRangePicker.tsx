@@ -510,7 +510,7 @@ export default function DateRangePicker({
       {/* Main dropdown trigger */}
       <Box sx={{ display: "flex", alignItems: "center" }}>
         {/* Prev arrow - Hidden on mobile */}
-        <IconButton
+        <IconButton aria-label="Previous"
           size="small"
           onClick={() => handleStep("backward")}
           disabled={isPrevDisabled}
@@ -588,7 +588,7 @@ export default function DateRangePicker({
         </Badge>
 
         {/* Next arrow - Hidden on mobile */}
-        <IconButton
+        <IconButton aria-label="Next"
           size="small"
           onClick={() => handleStep("forward")}
           disabled={isNextDisabled}

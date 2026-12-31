@@ -33,6 +33,7 @@ import {
   ReceiptCapture,
   type ReceiptCaptureValue,
 } from "@/components/common/ReceiptCapture";
+import { PossibleDuplicateNotice } from "@/components/common/PossibleDuplicateNotice";
 import PayerSourceSplitInput from "@/components/settlement/PayerSourceSplitInput";
 import { validatePayerSourceInput } from "@/lib/settlement/payerSource";
 import { useAuth } from "@/contexts/AuthContext";
@@ -405,7 +406,7 @@ export default function MiscExpenseDialog({
           <Typography variant="h6" component="span" fontWeight={700}>
             {isEditMode ? "Edit Expense" : "Add Miscellaneous Expense"}
           </Typography>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>
@@ -445,6 +446,14 @@ export default function MiscExpenseDialog({
           slotProps={{ inputLabel: { shrink: true } }}
           sx={{ mb: 2 }}
           required
+        />
+
+        <PossibleDuplicateNotice
+          siteId={selectedSite?.id}
+          amount={amount}
+          date={date}
+          excludeId={expense?.id}
+          enabled={open}
         />
 
         {/* Category */}

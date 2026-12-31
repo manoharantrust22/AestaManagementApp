@@ -215,7 +215,7 @@ export default function AddFundsDialog({
             {isReturn ? `${engineerName} returns money` : `Add money to ${engineerName}'s wallet`}
           </Typography>
         </Box>
-        <IconButton onClick={handleClose} disabled={isSubmitting}>
+        <IconButton aria-label="Close" onClick={handleClose} disabled={isSubmitting}>
           <Close />
         </IconButton>
       </DialogTitle>

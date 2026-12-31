@@ -318,7 +318,7 @@ export default function RentalItemDialog({
           <Typography variant="h6" component="span">
             {isEdit ? "Edit Rental Item" : "Add Rental Item"}
           </Typography>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>
@@ -662,7 +662,7 @@ export default function RentalItemDialog({
                         cropShape="rect"
                       />
                     </Box>
-                    <IconButton size="small" color="error" onClick={() => removeVariant(v)}>
+                    <IconButton aria-label="Close" size="small" color="error" onClick={() => removeVariant(v)}>
                       <CloseIcon fontSize="small" />
                     </IconButton>
                   </Box>

@@ -38,7 +38,7 @@ export function ResponsiveSheet({
           </Typography>
         )}
       </Box>
-      <IconButton size="small" onClick={onClose} sx={{ mt: -0.5, mr: -0.5 }}>
+      <IconButton aria-label="Close" size="small" onClick={onClose} sx={{ mt: -0.5, mr: -0.5 }}>
         <Close sx={{ fontSize: 20 }} />
       </IconButton>
     </Box>

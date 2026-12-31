@@ -134,7 +134,7 @@ export default function TeaShopAssignmentDialog({
               Assign Tea Shop
             </Typography>
           </Box>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>
@@ -179,7 +179,7 @@ export default function TeaShopAssignmentDialog({
                   secondary={assignment.site_group_id ? "Site Group" : "Individual Site"}
                 />
                 <ListItemSecondaryAction>
-                  <IconButton
+                  <IconButton aria-label="Delete"
                     edge="end"
                     onClick={() => handleUnassign(assignment.id)}
                     disabled={isLoading}

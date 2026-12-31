@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Dialog,
@@ -176,7 +177,7 @@ export default function WaterfallUsageDialog({
   const [selectedBrandKey, setSelectedBrandKey] = useState<string>("");
   const [totalQty, setTotalQty] = useState<number>(0);
   const [usageDate, setUsageDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
+    todayIST()
   );
   const [workDescription, setWorkDescription] = useState<string>("");
   const [rangeStart, setRangeStart] = useState<Date | null>(null);
@@ -390,7 +391,7 @@ export default function WaterfallUsageDialog({
     setConsumingSiteId(siteId);
     setSelectedBrandKey("");
     setTotalQty(0);
-    setUsageDate(new Date().toISOString().split("T")[0]);
+    setUsageDate(todayIST());
     setWorkDescription("");
     setRangeStart(null);
     setRangeEnd(null);
@@ -634,7 +635,7 @@ export default function WaterfallUsageDialog({
             </Typography>
           </Box>
         </Box>
-        <IconButton onClick={onClose} sx={{ position: "absolute", right: 8, top: 8 }}>
+        <IconButton aria-label="Close" onClick={onClose} sx={{ position: "absolute", right: 8, top: 8 }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>

@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -1578,7 +1579,7 @@ export function useCompleteBatch() {
       paymentReference?: string;
       createSelfUse?: boolean; // Option to create self-use expense for remaining materials
     }) => {
-      const paymentDate = data.paymentDate || new Date().toISOString().split("T")[0];
+      const paymentDate = data.paymentDate || todayIST();
       const paymentMode = data.paymentMode || "upi";
 
       // Filter only sites that have pending usage (not self-use)

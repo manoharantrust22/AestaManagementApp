@@ -146,7 +146,7 @@ export default function QuickAddVendorDialog({
         <Typography variant="h6" component="span">
           Add new vendor
         </Typography>
-        <IconButton onClick={onClose} size="small" disabled={isSubmitting}>
+        <IconButton aria-label="Close" onClick={onClose} size="small" disabled={isSubmitting}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>

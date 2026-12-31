@@ -258,7 +258,7 @@ function PhaseNode({
                     </Stack>
                     {canEdit && (
                       <Stack direction="row" spacing={0.25}>
-                        <IconButton
+                        <IconButton aria-label="Edit"
                           size="small"
                           onClick={() => onEditSubphase(subphase)}
                           sx={{ p: 0.5 }}
@@ -270,7 +270,7 @@ function PhaseNode({
                             }}
                           />
                         </IconButton>
-                        <IconButton
+                        <IconButton aria-label="Delete"
                           size="small"
                           onClick={() => onDeleteSubphase(subphase.id)}
                           sx={{ p: 0.5 }}
@@ -564,7 +564,7 @@ function PhaseListCard({
                   )}
                   {canEdit && (
                     <Stack direction="row" spacing={0.25} sx={{ ml: 1 }}>
-                      <IconButton
+                      <IconButton aria-label="Edit"
                         size="small"
                         onClick={() => onEditSubphase(subphase)}
                         sx={{ p: 0.5 }}
@@ -576,7 +576,7 @@ function PhaseListCard({
                           }}
                         />
                       </IconButton>
-                      <IconButton
+                      <IconButton aria-label="Delete"
                         size="small"
                         onClick={() => onDeleteSubphase(subphase.id)}
                         sx={{ p: 0.5 }}

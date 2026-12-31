@@ -49,7 +49,7 @@ export default function CreatePORedirectDialog({
         <Typography variant="h6" component="span">
           Create a Material Request First
         </Typography>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient, ensureFreshSession } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -735,7 +736,7 @@ export function useStockAdjustment() {
           site_id: inventory.site_id,
           inventory_id: inventory_id,
           transaction_type: adjustment_type,
-          transaction_date: new Date().toISOString().split("T")[0],
+          transaction_date: todayIST(),
           quantity: adjustment_qty,
           unit_cost: inventory.avg_unit_cost,
           total_cost: Math.abs(adjustment_qty) * (inventory.avg_unit_cost || 0),
@@ -1013,7 +1014,7 @@ export function useAddInitialStock() {
           .update({
             current_qty: newQty,
             avg_unit_cost: newAvgCost,
-            last_received_date: new Date().toISOString().split("T")[0],
+            last_received_date: todayIST(),
             updated_at: new Date().toISOString(),
           })
           .eq("id", existing.id);
@@ -1031,7 +1032,7 @@ export function useAddInitialStock() {
             brand_id,
             current_qty: quantity,
             avg_unit_cost: unit_cost,
-            last_received_date: new Date().toISOString().split("T")[0],
+            last_received_date: todayIST(),
           })
           .select()
           .single();
@@ -1045,7 +1046,7 @@ export function useAddInitialStock() {
         site_id,
         inventory_id: inventoryId,
         transaction_type: "initial",
-        transaction_date: new Date().toISOString().split("T")[0],
+        transaction_date: todayIST(),
         quantity,
         unit_cost,
         total_cost: quantity * unit_cost,

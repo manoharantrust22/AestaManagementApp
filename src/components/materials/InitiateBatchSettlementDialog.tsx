@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect, useMemo } from "react";
 import {
   Dialog,
@@ -82,7 +83,7 @@ export default function InitiateBatchSettlementDialog({
   // Form state
   const [paymentMode, setPaymentMode] = useState<string>("upi");
   const [paymentDate, setPaymentDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
+    todayIST()
   );
   const [paymentReference, setPaymentReference] = useState<string>("");
   // Phase 4: PayerSourceInput supports both single-source and 2-3-row split
@@ -137,7 +138,7 @@ export default function InitiateBatchSettlementDialog({
   useEffect(() => {
     if (!open) {
       setPaymentMode("upi");
-      setPaymentDate(new Date().toISOString().split("T")[0]);
+      setPaymentDate(todayIST());
       setPaymentReference("");
       setPayer({ mode: "single", source: "own_money" });
       setError("");
@@ -276,7 +277,7 @@ export default function InitiateBatchSettlementDialog({
           <SettlementIcon color="primary" />
           <Typography variant="h6" component="span">Process Settlement</Typography>
         </Box>
-        <IconButton
+        <IconButton aria-label="Close"
           onClick={onClose}
           sx={{ position: "absolute", right: 8, top: 8 }}
         >

@@ -17,6 +17,7 @@
  *   settle-vendor / -in / -out → (TBD in Step 7 — MultiPartySettlementDialog)
  */
 
+import { todayIST } from "@/lib/utils/localDate";
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { RentalReturnDialog, RentalAdvanceDialog } from "@/components/rentals";
 import { DateExtensionDialog } from "@/components/rentals/DateExtensionDialog";
@@ -152,7 +153,7 @@ export const RentalHubDialogRouter = forwardRef<
           orderNumber={extendOrder.rental_order_number}
           currentExpectedReturnDate={
             extendOrder.expected_return_date ??
-            new Date().toISOString().split("T")[0]
+            todayIST()
           }
         />
       )}

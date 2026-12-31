@@ -191,14 +191,14 @@ const theme = createTheme({
           borderRadius: 8,
           padding: "8px 16px",
           "@media (max-width: 600px)": {
-            padding: "6px 12px",
-            fontSize: "0.75rem",
+            padding: "8px 14px",
+            fontSize: "0.875rem",
           },
         },
         sizeSmall: {
           "@media (max-width: 600px)": {
-            padding: "4px 8px",
-            fontSize: "0.7rem",
+            padding: "6px 10px",
+            fontSize: "0.8125rem",
             minWidth: "unset",
           },
         },
@@ -258,8 +258,8 @@ const theme = createTheme({
           padding: "8px 16px",
           borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
           "@media (max-width: 600px)": {
-            padding: "4px 8px",
-            fontSize: "0.7rem",
+            padding: "6px 8px",
+            fontSize: "0.8125rem",
           },
         },
         head: {
@@ -267,7 +267,7 @@ const theme = createTheme({
           backgroundColor: "#f5f5f5",
           color: "rgba(0, 0, 0, 0.87)",
           "@media (max-width: 600px)": {
-            fontSize: "0.65rem",
+            fontSize: "0.75rem",
             fontWeight: 700,
           },
         },
@@ -299,14 +299,14 @@ const theme = createTheme({
           height: 24,
           fontSize: "0.75rem",
           "@media (max-width: 600px)": {
-            height: 18,
-            fontSize: "0.6rem",
+            height: 24,
+            fontSize: "0.75rem",
           },
         },
         sizeSmall: {
           "@media (max-width: 600px)": {
-            height: 16,
-            fontSize: "0.55rem",
+            height: 20,
+            fontSize: "0.6875rem",
           },
         },
         filled: {
@@ -325,6 +325,11 @@ const theme = createTheme({
         },
         sizeSmall: {
           padding: "4px",
+          // The icon keeps its size; on touch screens the area that reacts to a
+          // finger grows to about 40px, so nearby buttons are easier to hit.
+          "@media (pointer: coarse)": {
+            "&::after": { content: '""', position: "absolute", inset: -6 },
+          },
         },
       },
     },
@@ -463,14 +468,14 @@ export function createAppTheme(mode: ThemePreference) {
             borderRadius: 8,
             padding: "8px 16px",
             "@media (max-width: 600px)": {
-              padding: "6px 12px",
-              fontSize: "0.75rem",
+              padding: "8px 14px",
+              fontSize: "0.875rem",
             },
           },
           sizeSmall: {
             "@media (max-width: 600px)": {
-              padding: "4px 8px",
-              fontSize: "0.7rem",
+              padding: "6px 10px",
+              fontSize: "0.8125rem",
               minWidth: "unset",
             },
           },
@@ -545,14 +550,14 @@ export function createAppTheme(mode: ThemePreference) {
                 ? "1px solid rgba(255, 255, 255, 0.12)"
                 : "1px solid rgba(0, 0, 0, 0.12)",
             "@media (max-width: 600px)": {
-              padding: "4px 8px",
-              fontSize: "0.7rem",
+              padding: "6px 8px",
+              fontSize: "0.8125rem",
             },
           },
           head: {
             fontWeight: 600,
             "@media (max-width: 600px)": {
-              fontSize: "0.65rem",
+              fontSize: "0.75rem",
               fontWeight: 700,
             },
           },
@@ -578,14 +583,14 @@ export function createAppTheme(mode: ThemePreference) {
             height: 24,
             fontSize: "0.75rem",
             "@media (max-width: 600px)": {
-              height: 18,
-              fontSize: "0.6rem",
+              height: 24,
+              fontSize: "0.75rem",
             },
           },
           sizeSmall: {
             "@media (max-width: 600px)": {
-              height: 16,
-              fontSize: "0.55rem",
+              height: 20,
+              fontSize: "0.6875rem",
             },
           },
         },
@@ -602,6 +607,11 @@ export function createAppTheme(mode: ThemePreference) {
           },
           sizeSmall: {
             padding: "4px",
+            // The icon keeps its size; on touch screens the area that reacts to a
+            // finger grows to about 40px, so nearby buttons are easier to hit.
+            "@media (pointer: coarse)": {
+              "&::after": { content: '""', position: "absolute", inset: -6 },
+            },
           },
         },
       },

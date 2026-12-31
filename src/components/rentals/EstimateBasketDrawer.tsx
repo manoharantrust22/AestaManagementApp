@@ -61,7 +61,7 @@ function BasketItemRow({
             />
           )}
         </Box>
-        <IconButton size="small" onClick={onRemove} color="error">
+        <IconButton aria-label="Delete" size="small" onClick={onRemove} color="error">
           <DeleteIcon fontSize="small" />
         </IconButton>
       </Box>
@@ -158,7 +158,7 @@ export function EstimateBasketDrawer({
             </Typography>
             <Chip label={itemCount} size="small" color="warning" />
           </Box>
-          <IconButton size="small" onClick={onClose}>
+          <IconButton aria-label="Close" size="small" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>

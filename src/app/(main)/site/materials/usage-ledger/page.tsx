@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalDateString } from "@/lib/utils/localDate";
 import React from "react";
 import {
   Box,
@@ -308,8 +309,8 @@ export default function UsageLedgerPage() {
 
   const { data: rows = [], isLoading } = useMaterialUsageLedger({
     site_id: selectedSite?.id,
-    from_date: fromDate ? fromDate.toISOString().split("T")[0] : undefined,
-    to_date: toDate ? toDate.toISOString().split("T")[0] : undefined,
+    from_date: fromDate ? toLocalDateString(fromDate) : undefined,
+    to_date: toDate ? toLocalDateString(toDate) : undefined,
   });
 
   // Ordered (PO) quantity per material — Group / Own / Total columns. Active POs
@@ -537,7 +538,7 @@ export default function UsageLedgerPage() {
         materialId={drawerMaterial?.id ?? null}
         materialName={drawerMaterial?.name ?? ""}
         siteId={selectedSite?.id}
-        scopeKey={`site:${selectedSite?.id ?? ""}:${fromDate ? fromDate.toISOString().split("T")[0] : ""}:${toDate ? toDate.toISOString().split("T")[0] : ""}`}
+        scopeKey={`site:${selectedSite?.id ?? ""}:${fromDate ? toLocalDateString(fromDate) : ""}:${toDate ? toLocalDateString(toDate) : ""}`}
         canEdit
       />
 

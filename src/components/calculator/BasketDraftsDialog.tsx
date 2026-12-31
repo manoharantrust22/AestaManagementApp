@@ -152,7 +152,7 @@ export function BasketDraftsDialog({
                     key={draft.id}
                     disablePadding
                     secondaryAction={
-                      <IconButton
+                      <IconButton aria-label="Delete"
                         edge="end"
                         size="small"
                         onClick={() => handleDelete(draft)}

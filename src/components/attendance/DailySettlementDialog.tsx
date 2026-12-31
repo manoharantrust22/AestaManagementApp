@@ -318,7 +318,7 @@ export default function DailySettlementDialog({
             </Typography>
           </Box>
         </Box>
-        <IconButton onClick={handleClose} size="small" sx={{ color: "white" }}>
+        <IconButton aria-label="Close" onClick={handleClose} size="small" sx={{ color: "white" }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>

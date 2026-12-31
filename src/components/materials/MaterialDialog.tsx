@@ -722,7 +722,7 @@ export default function MaterialDialog({
                     InputProps={{
                       endAdornment: (
                         <InputAdornment position="end">
-                          <IconButton
+                          <IconButton aria-label="Close"
                             size="small"
                             onClick={() => {
                               setShowLocalName(false);
@@ -747,7 +747,7 @@ export default function MaterialDialog({
                     InputProps={{
                       endAdornment: (
                         <InputAdornment position="end" sx={{ alignSelf: "flex-start", mt: 1 }}>
-                          <IconButton
+                          <IconButton aria-label="Close"
                             size="small"
                             onClick={() => {
                               setShowDescription(false);
@@ -781,7 +781,7 @@ export default function MaterialDialog({
                     maxSizeMB={2}
                   />
                 </Box>
-                <IconButton
+                <IconButton aria-label="Close"
                   size="small"
                   onClick={() => {
                     setShowImageUpload(false);

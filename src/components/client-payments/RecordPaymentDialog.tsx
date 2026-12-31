@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import React, { useEffect, useState } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
@@ -51,7 +52,7 @@ export function RecordPaymentDialog({
   const isEdit = Boolean(initial);
   const saving = create.isPending || update.isPending;
   const [amount, setAmount] = useState("");
-  const [paymentDate, setPaymentDate] = useState(new Date().toISOString().slice(0, 10));
+  const [paymentDate, setPaymentDate] = useState(todayIST());
   const [mode, setMode] = useState<PaymentMode>("cash");
   const [applyTo, setApplyTo] = useState<string>("general");
   const [notes, setNotes] = useState("");
@@ -80,7 +81,7 @@ export function RecordPaymentDialog({
       setProof(proofFromUrl(initial.receipt_url));
     } else {
       setAmount("");
-      setPaymentDate(new Date().toISOString().slice(0, 10));
+      setPaymentDate(todayIST());
       setMode("cash");
       setApplyTo("general");
       setNotes("");

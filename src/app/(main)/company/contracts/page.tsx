@@ -706,13 +706,13 @@ export default function CompanyContractsPage() {
         size: 180,
         Cell: ({ row }) => (
           <Box sx={{ display: "flex", gap: 0.5 }}>
-            <IconButton
+            <IconButton aria-label="View"
               size="small"
               onClick={() => handleViewSubcontract(row.original)}
             >
               <Visibility fontSize="small" />
             </IconButton>
-            <IconButton
+            <IconButton aria-label="Edit"
               size="small"
               onClick={() => handleOpenDialog(row.original)}
               disabled={!canEdit || loading}
@@ -729,7 +729,7 @@ export default function CompanyContractsPage() {
             >
               <PaymentIcon fontSize="small" />
             </IconButton>
-            <IconButton
+            <IconButton aria-label="Delete"
               size="small"
               color="error"
               onClick={() => handleDelete(row.original.id)}

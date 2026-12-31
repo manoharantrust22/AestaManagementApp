@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useMemo, useEffect } from "react";
 import {
   Dialog,
@@ -296,7 +297,7 @@ export default function EditMaterialPurchaseDialog({
             Edit Purchase - {purchase.ref_code}
           </Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -330,7 +331,7 @@ export default function EditMaterialPurchaseDialog({
                 inputLabel: { shrink: true },
                 input: {
                   inputProps: {
-                    max: new Date().toISOString().split("T")[0],
+                    max: todayIST(),
                   },
                 },
               }}
@@ -677,7 +678,7 @@ export default function EditMaterialPurchaseDialog({
                         </TableCell>
                         {canEdit && (
                           <TableCell>
-                            <IconButton
+                            <IconButton aria-label="Delete"
                               size="small"
                               color="error"
                               onClick={() => handleRemoveItem(index)}

@@ -400,8 +400,10 @@ export default function QueryProvider({
               }
               return false;
             }
-            // Retry server errors (5xx) and network errors once
-            return failureCount < 1;
+            // Never repeat a save by itself on a server or network error: the
+            // first one may have gone through with only the reply lost, and a
+            // second one records the payment twice. The person decides.
+            return false;
           },
           retryDelay: (attemptIndex, error: any) => {
             const status = error?.status || error?.code;

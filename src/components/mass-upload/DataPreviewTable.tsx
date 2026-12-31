@@ -326,7 +326,7 @@ export function DataPreviewTable({
                           <IconButton size="small" onClick={handleSaveEdit}>
                             <SaveIcon fontSize="small" color="primary" />
                           </IconButton>
-                          <IconButton size="small" onClick={handleCancelEdit}>
+                          <IconButton aria-label="Cancel" size="small" onClick={handleCancelEdit}>
                             <CancelIcon fontSize="small" />
                           </IconButton>
                         </Stack>

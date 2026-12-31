@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useMemo, useState } from "react";
 import {
   Alert,
@@ -41,7 +42,7 @@ interface Props {
 
 const PAYMENT_MODES = ["Cash", "Bank Transfer", "UPI", "Cheque"];
 
-const today = new Date().toISOString().split("T")[0];
+const today = todayIST();
 
 function toUploadedFile(url: string | null): UploadedFile | null {
   if (!url) return null;

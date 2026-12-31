@@ -192,7 +192,7 @@ export default function QuickPriceEntryDialog({
             <Chip label={brandDisplayName} size="small" color="primary" />
           </Box>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

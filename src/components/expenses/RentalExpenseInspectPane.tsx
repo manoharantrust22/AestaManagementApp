@@ -84,7 +84,7 @@ export default function RentalExpenseInspectPane({ orderId, onClose }: Props) {
               {isLoading ? "Loading…" : (firstItem?.rental_item?.name ? `${firstItem.rental_item.name} Rental` : "Rental")}
             </Typography>
           </Box>
-          <IconButton size="small" onClick={onClose}>
+          <IconButton aria-label="Close" size="small" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>

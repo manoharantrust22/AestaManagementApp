@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalDateString, todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Dialog,
@@ -158,7 +159,7 @@ export default function MaterialRequestDialog({
   const [error, setError] = useState("");
   const [removedItemIds, setRemovedItemIds] = useState<string[]>([]);
   const [sectionId, setSectionId] = useState("");
-  const today = new Date().toISOString().split("T")[0];
+  const today = todayIST();
   const [requestDate, setRequestDate] = useState(today);
 
   // Add N days to a YYYY-MM-DD string, returning a YYYY-MM-DD string.
@@ -166,7 +167,7 @@ export default function MaterialRequestDialog({
     if (!isoDate) return "";
     const d = new Date(isoDate + "T00:00:00");
     d.setDate(d.getDate() + days);
-    return d.toISOString().split("T")[0];
+    return toLocalDateString(d);
   };
   const [requiredByDate, setRequiredByDate] = useState("");
   const [priority, setPriority] = useState<RequestPriority>("normal");
@@ -811,7 +812,7 @@ export default function MaterialRequestDialog({
         {isEdit
           ? `Edit Request ${request.request_number}`
           : "New Material Request"}
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -1583,7 +1584,7 @@ export default function MaterialRequestDialog({
                               </span>
                             </Tooltip>
                           ) : (
-                            <IconButton
+                            <IconButton aria-label="Delete"
                               size="small"
                               color="error"
                               onClick={() => handleRemoveItem(index)}

@@ -58,7 +58,7 @@ export default function UsageHistoryDialog({
             {item?.batch_code ? ` · ${item.batch_code}` : ""}
           </Typography>
         </Box>
-        <IconButton size="small" onClick={onClose}>
+        <IconButton aria-label="Close" size="small" onClick={onClose}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>

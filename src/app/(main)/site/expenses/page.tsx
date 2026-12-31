@@ -990,14 +990,14 @@ function ExpensesPageV1() {
         size: 100,
         Cell: ({ row }) => (
           <Box sx={{ display: "flex", gap: 0.5 }}>
-            <IconButton
+            <IconButton aria-label="Edit"
               size="small"
               onClick={() => handleOpenDialog(row.original)}
               disabled={!canEdit}
             >
               <Edit fontSize="small" />
             </IconButton>
-            <IconButton
+            <IconButton aria-label="Delete"
               size="small"
               color="error"
               onClick={() => handleDelete(row.original)}
@@ -1656,7 +1656,7 @@ function ExpensesPageV1() {
                 Subcontracts Summary
               </Typography>
             </Box>
-            <IconButton onClick={() => setSubcontractDrawerOpen(false)} size="small">
+            <IconButton aria-label="Close" onClick={() => setSubcontractDrawerOpen(false)} size="small">
               <Close />
             </IconButton>
           </Box>
@@ -1724,7 +1724,7 @@ function ExpensesPageV1() {
                         color={sc.status === "active" ? "success" : "warning"}
                         variant="outlined"
                       />
-                      <IconButton
+                      <IconButton aria-label="Open"
                         size="small"
                         onClick={() => router.push("/site/trades?view=table")}
                         title="View subcontract details"

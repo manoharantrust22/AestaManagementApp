@@ -162,7 +162,7 @@ export default function MarketLaborersContent({
         header: "",
         size: isMobile ? 50 : 80,
         Cell: ({ row }) => (
-          <IconButton
+          <IconButton aria-label="Edit"
             size="small"
             onClick={() => handleOpenDialog(row.original)}
             disabled={!canEdit}

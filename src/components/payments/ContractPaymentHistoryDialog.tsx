@@ -841,7 +841,7 @@ export default function ContractPaymentHistoryDialog({
               </Typography>
             </Box>
           </Box>
-          <IconButton size="small" onClick={onClose}>
+          <IconButton aria-label="Close" size="small" onClick={onClose}>
             <CloseIcon />
           </IconButton>
         </Box>

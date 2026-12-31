@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient, ensureFreshSession } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -490,7 +491,7 @@ export function useCreateMaterialUsage() {
           // - Validates remaining quantity
           // - Creates batch_usage_record
           // - Updates material_purchase_expenses quantities
-          const usageDate = data.usage_date || new Date().toISOString().split("T")[0];
+          const usageDate = data.usage_date || todayIST();
 
           const { data: batchUsageId, error: batchUsageError } = await supabase
             .rpc("record_batch_usage", {
@@ -1241,7 +1242,7 @@ export function useDeleteMaterialUsage() {
             site_id: siteId,
             inventory_id: inventory.id,
             transaction_type: "adjustment",
-            transaction_date: new Date().toISOString().split("T")[0],
+            transaction_date: todayIST(),
             quantity: usageRecord.quantity, // Positive to add back
             unit_cost: usageRecord.unit_cost || 0,
             total_cost: (usageRecord.unit_cost || 0) * usageRecord.quantity,

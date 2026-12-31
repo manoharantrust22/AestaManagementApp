@@ -242,7 +242,7 @@ const ActiveSectionChip = memo(function ActiveSectionChip() {
           <DialogTitle sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <StarIcon sx={{ color: "#FFD700" }} />
             Set Default Section
-            <IconButton
+            <IconButton aria-label="Close"
               onClick={handleCloseDialog}
               sx={{ ml: "auto" }}
               size="small"

@@ -303,7 +303,7 @@ export function HeadcountAttendanceTable({
                               Edit
                             </Button>
                           ) : (
-                            <IconButton size="small" color="primary">
+                            <IconButton aria-label="Add" size="small" color="primary">
                               <AddIcon fontSize="small" />
                             </IconButton>
                           ))}

@@ -188,7 +188,7 @@ export default function CompanyTeaShopDrawer({
               {isEdit ? "Edit Tea Shop" : "Add Tea Shop"}
             </Typography>
           </Box>
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Close" onClick={onClose}>
             <CloseIcon />
           </IconButton>
         </Box>

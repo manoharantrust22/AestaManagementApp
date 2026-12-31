@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import {
   Drawer,
@@ -1481,7 +1482,7 @@ export default function AttendanceDrawer({
     }
 
     // Prevent future attendance
-    const today = new Date().toISOString().split('T')[0];
+    const today = todayIST();
     if (selectedDate > today) {
       setError("Cannot add attendance for future dates");
       return;
@@ -2194,7 +2195,7 @@ export default function AttendanceDrawer({
     }
 
     // Prevent future date drafts
-    const today = new Date().toISOString().split('T')[0];
+    const today = todayIST();
     if (selectedDate > today) {
       setError("Cannot save draft for future dates");
       return;
@@ -2277,7 +2278,7 @@ export default function AttendanceDrawer({
               "Add Attendance"
             )}
           </Typography>
-          <IconButton
+          <IconButton aria-label="Close"
             onClick={handleClose}
             size="small"
             sx={{ color: "white", p: 0.5 }}
@@ -2336,7 +2337,7 @@ export default function AttendanceDrawer({
                   onChange={(e) => setSelectedDate(e.target.value)}
                   slotProps={{
                     inputLabel: { shrink: true },
-                    htmlInput: { max: new Date().toISOString().split('T')[0] }
+                    htmlInput: { max: todayIST() }
                   }}
                   size="small"
                   disabled={!!initialDate}
@@ -3170,7 +3171,7 @@ export default function AttendanceDrawer({
                                   </Box>
                                 </Box>
                                 {!isLocked && (
-                                  <IconButton
+                                  <IconButton aria-label="Delete"
                                     size="small"
                                     onClick={() => handleLaborerToggle(laborer)}
                                   >
@@ -3863,7 +3864,7 @@ export default function AttendanceDrawer({
                           />
                         )}
                         {!isLocked && (
-                          <IconButton
+                          <IconButton aria-label="Delete"
                             size="small"
                             color="error"
                             onClick={() => handleRemoveMarketLaborer(entry.id)}

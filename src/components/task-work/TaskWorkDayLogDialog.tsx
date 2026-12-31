@@ -253,7 +253,7 @@ export default function TaskWorkDayLogDialog({
                     >
                       {inr(lineTotal)}
                     </Typography>
-                    <IconButton size="small" onClick={() => removeLine(i)}>
+                    <IconButton aria-label="Delete" size="small" onClick={() => removeLine(i)}>
                       <DeleteIcon fontSize="small" />
                     </IconButton>
                   </Stack>

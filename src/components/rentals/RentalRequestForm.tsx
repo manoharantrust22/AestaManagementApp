@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState } from "react";
 import {
   Box,
@@ -52,7 +53,7 @@ export function RentalRequestForm({
     }))
   );
 
-  const [startDate, setStartDate] = useState(new Date().toISOString().split("T")[0]);
+  const [startDate, setStartDate] = useState(todayIST());
   const [estimatedDays, setEstimatedDays] = useState(prefillItems[0]?.days ?? 25);
   const [notes, setNotes] = useState("");
 
@@ -125,7 +126,7 @@ export function RentalRequestForm({
                 inputProps={{ min: 1 }}
                 sx={{ width: 80 }}
               />
-              <IconButton size="small" color="error" onClick={() => removeItem(idx)}>
+              <IconButton aria-label="Delete" size="small" color="error" onClick={() => removeItem(idx)}>
                 <DeleteIcon fontSize="small" />
               </IconButton>
             </Box>

@@ -1410,26 +1410,6 @@ export default function AttendanceContent({ initialData }: AttendanceContentProp
     setSettlementDialogOpen(true);
   }, []);
 
-  // Open the weekly settlement dialog for a given WeeklySummary.
-  const openWeeklySettlementDialog = useCallback(
-    (weekly: WeeklySummary) => {
-      setSettlementConfig({
-        context: "weekly",
-        dateRange: { from: weekly.weekStart, to: weekly.weekEnd },
-        weekLabel: weekly.weekLabel,
-        records: [], // Weekly settlement fetches records from DB
-        totalAmount: weekly.totalPending,
-        pendingAmount: weekly.totalPending,
-        dailyLaborPending: weekly.pendingDailySalary,
-        contractLaborPending: weekly.pendingContractSalary,
-        marketLaborPending: weekly.pendingMarketSalary,
-        allowTypeSelection: true,
-      });
-      setSettlementDialogOpen(true);
-    },
-    []
-  );
-
   // React Query hook for attendance TABLE rows - infinite scroll, one week per page.
   // The cards above don't depend on these pages; they read scope-wide totals
   // from useAttendanceSummary so they stay accurate even when only a couple
@@ -5084,12 +5064,13 @@ export default function AttendanceContent({ initialData }: AttendanceContentProp
                                 )}
                               </Box>
 
-                              {/* Weekly Settlement Button - only show for completed weeks */}
+                              {/* A week is settled on the Payments page, which works out arrears,
+                                  advances and commission. Only shown for completed weeks. */}
                               {canEdit && entry.weeklySummary.totalPending > 0 && !entry.weeklySummary.isCurrentWeek && (
                                 <SettleDayButton
                                   label="Settle Week"
                                   pendingAmount={entry.weeklySummary.totalPending}
-                                  onClick={() => openWeeklySettlementDialog(entry.weeklySummary)}
+                                  onClick={() => router.push("/site/payments")}
                                 />
                               )}
                             </Box>
@@ -5648,7 +5629,7 @@ export default function AttendanceContent({ initialData }: AttendanceContentProp
                                           : "Edit attendance"
                                       }
                                     >
-                                      <IconButton
+                                      <IconButton aria-label="Edit"
                                         size="small"
                                         color="primary"
                                         onClick={(e) => {
@@ -6632,7 +6613,7 @@ export default function AttendanceContent({ initialData }: AttendanceContentProp
                                                         }
                                                       >
                                                         <span>
-                                                          <IconButton
+                                                          <IconButton aria-label="Edit"
                                                             size="small"
                                                             onClick={(e) => {
                                                               e.stopPropagation();
@@ -6654,7 +6635,7 @@ export default function AttendanceContent({ initialData }: AttendanceContentProp
                                                         }
                                                       >
                                                         <span>
-                                                          <IconButton
+                                                          <IconButton aria-label="Delete"
                                                             size="small"
                                                             color="error"
                                                             onClick={(e) => {
@@ -7572,7 +7553,7 @@ export default function AttendanceContent({ initialData }: AttendanceContentProp
                         </Typography>
                       </Box>
                     </Box>
-                    <IconButton
+                    <IconButton aria-label="Close"
                       onClick={() => setViewSummaryDate(null)}
                       sx={{ color: 'white' }}
                       size={isMobile ? "small" : "medium"}
@@ -8042,7 +8023,7 @@ export default function AttendanceContent({ initialData }: AttendanceContentProp
           <Typography variant="subtitle1" fontWeight={600}>
             Laborers - {viewSummaryDate ? dayjs(viewSummaryDate).format("DD MMM YYYY") : ''}
           </Typography>
-          <IconButton onClick={() => setSummaryTableFullscreen(false)} size="small">
+          <IconButton aria-label="Close" onClick={() => setSummaryTableFullscreen(false)} size="small">
             <CloseIcon />
           </IconButton>
         </DialogTitle>

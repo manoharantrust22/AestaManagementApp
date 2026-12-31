@@ -1,15 +1,16 @@
+import { toLocalDateString } from "@/lib/utils/localDate";
 import { describe, it, expect } from "vitest";
 import { calculateSpentToDate, calculateExpectedRemaining, calculateDailyBurnRate } from "../rentalCostUtils";
 
 const dateStr = (daysAgo: number): string => {
   const d = new Date();
   d.setDate(d.getDate() - daysAgo);
-  return d.toISOString().split("T")[0];
+  return toLocalDateString(d);
 };
 const futureDateStr = (daysFromNow: number): string => {
   const d = new Date();
   d.setDate(d.getDate() + daysFromNow);
-  return d.toISOString().split("T")[0];
+  return toLocalDateString(d);
 };
 
 const makeItem = (qty: number, rate: number, qtyReturned = 0) => ({

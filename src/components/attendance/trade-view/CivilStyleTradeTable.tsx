@@ -461,7 +461,7 @@ export function CivilStyleTradeTable({
                                   variant="outlined"
                                   sx={{ height: 22, fontSize: "0.65rem" }}
                                 />
-                                <IconButton
+                                <IconButton aria-label="Edit"
                                   size="small"
                                   onClick={() => onPickDate(day.date)}
                                   sx={{ color: tradeColor.main }}
@@ -470,7 +470,7 @@ export function CivilStyleTradeTable({
                                 </IconButton>
                               </Stack>
                             ) : (
-                              <IconButton
+                              <IconButton aria-label="Add"
                                 size="small"
                                 onClick={() => onPickDate(day.date)}
                                 sx={{ color: tradeColor.main }}

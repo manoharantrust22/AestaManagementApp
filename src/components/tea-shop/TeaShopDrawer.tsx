@@ -245,7 +245,7 @@ export default function TeaShopDrawer({
           <Typography variant="h6" fontWeight={700}>
             {shop ? "Edit Tea Shop" : "Add Tea Shop"}
           </Typography>
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Close" onClick={onClose}>
             <CloseIcon />
           </IconButton>
         </Box>

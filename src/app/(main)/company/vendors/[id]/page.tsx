@@ -171,7 +171,7 @@ export default function VendorDetailsPage() {
                 >
                   Edit
                 </Button>
-                <IconButton
+                <IconButton aria-label="Delete"
                   color="error"
                   onClick={() => setDeleteDialogOpen(true)}
                   size="small"

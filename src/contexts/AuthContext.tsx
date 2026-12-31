@@ -1,5 +1,6 @@
 "use client";
 
+import { forgetSignedInData } from "@/lib/cache/forgetSignedInData";
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { User as SupabaseUser } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
@@ -390,6 +391,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setUserProfile(null);
     stopSessionManager();
+    await forgetSignedInData();
   };
 
   const value = {

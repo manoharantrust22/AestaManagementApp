@@ -101,14 +101,14 @@ export default function ConcretingTeamsPage() {
         size: 110,
         Cell: ({ row }) => (
           <Box sx={{ display: "flex", gap: 0.25 }}>
-            <IconButton
+            <IconButton aria-label="Edit"
               size="small"
               onClick={() => handleEdit(row.original)}
               disabled={!canEdit}
             >
               <Edit fontSize="small" />
             </IconButton>
-            <IconButton
+            <IconButton aria-label="Delete"
               size="small"
               color="error"
               onClick={() => handleDelete(row.original)}

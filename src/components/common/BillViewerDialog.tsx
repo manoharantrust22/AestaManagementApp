@@ -156,7 +156,7 @@ export default function BillViewerDialog({
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
           {/* Open in new tab button */}
-          <IconButton
+          <IconButton aria-label="Open"
             onClick={handleOpenInNewTab}
             size="small"
             title="Open in new tab"
@@ -165,12 +165,12 @@ export default function BillViewerDialog({
           </IconButton>
 
           {/* Download button */}
-          <IconButton onClick={handleDownload} size="small" title="Download">
+          <IconButton aria-label="Download" onClick={handleDownload} size="small" title="Download">
             <DownloadIcon fontSize="small" />
           </IconButton>
 
           {/* Close button */}
-          <IconButton onClick={onClose} size="small" title="Close">
+          <IconButton aria-label="Close" onClick={onClose} size="small" title="Close">
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>
@@ -285,7 +285,7 @@ export default function BillViewerDialog({
                       zIndex: 10,
                     }}
                   >
-                    <IconButton
+                    <IconButton aria-label="Zoom out"
                       onClick={() => zoomOut()}
                       size="small"
                       sx={{ color: "white" }}
@@ -300,7 +300,7 @@ export default function BillViewerDialog({
                     >
                       <FitScreenIcon />
                     </IconButton>
-                    <IconButton
+                    <IconButton aria-label="Zoom in"
                       onClick={() => zoomIn()}
                       size="small"
                       sx={{ color: "white" }}

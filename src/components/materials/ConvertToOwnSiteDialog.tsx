@@ -106,7 +106,7 @@ export default function ConvertToOwnSiteDialog({
             Convert to Own Site
           </Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

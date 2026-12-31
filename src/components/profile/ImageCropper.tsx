@@ -188,7 +188,7 @@ export default function ImageCropper({
         <Typography variant="h6" component="span" fontWeight={600}>
           {title}
         </Typography>
-        <IconButton onClick={handleClose} size="small">
+        <IconButton aria-label="Close" onClick={handleClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -233,7 +233,7 @@ export default function ImageCropper({
               onChange={(_, value) => setZoom(value as number)}
               sx={{ flex: 1 }}
             />
-            <IconButton onClick={handleZoomIn} size="small" disabled={zoom >= 3}>
+            <IconButton aria-label="Zoom in" onClick={handleZoomIn} size="small" disabled={zoom >= 3}>
               <ZoomInIcon fontSize="small" />
             </IconButton>
           </Stack>

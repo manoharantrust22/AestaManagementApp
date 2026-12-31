@@ -245,7 +245,7 @@ export default function NewEntryMenu({ open, onClose, onBackfill }: NewEntryMenu
             Five ways material gets into the system.
           </Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

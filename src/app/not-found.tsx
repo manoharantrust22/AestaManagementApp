@@ -1,38 +1,27 @@
-import { Box, Typography, Button, Container } from "@mui/material";
-import Link from "next/link";
+import { Box, Button, Typography } from "@mui/material";
 
 export default function NotFound() {
   return (
-    <html lang="en">
-      <body>
-        <Container>
-          <Box
-            sx={{
-              minHeight: "100vh",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              textAlign: "center",
-            }}
-          >
-            <Typography variant="h1" fontWeight={600} gutterBottom>
-              404
-            </Typography>
-            <Typography variant="h5" color="text.secondary" gutterBottom>
-              Page Not Found
-            </Typography>
-            <Button
-              component={Link}
-              href="/site/dashboard"
-              variant="contained"
-              sx={{ mt: 3 }}
-            >
-              Go to Dashboard
-            </Button>
-          </Box>
-        </Container>
-      </body>
-    </html>
+    <Box
+      sx={{
+        minHeight: "100dvh",
+        p: 3,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+      }}
+    >
+      <Typography variant="h4" component="h1" gutterBottom>
+        Page not found
+      </Typography>
+      <Typography color="text.secondary">
+        This address does not exist, or the page has moved.
+      </Typography>
+      <Button href="/site/dashboard" variant="contained" sx={{ mt: 3 }}>
+        Go to dashboard
+      </Button>
+    </Box>
   );
 }

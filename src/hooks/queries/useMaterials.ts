@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient, ensureFreshSession } from "@/lib/supabase/client";
@@ -2226,7 +2227,7 @@ export function useAddVariantToMaterial() {
         // company-level rate book; actual purchase recording still flows
         // through /site AI ingest or AddHistoricalPurchaseDialog.
         if (billUrl) {
-          const today = new Date().toISOString().slice(0, 10);
+          const today = todayIST();
           const {
             data: { user },
           } = await supabase.auth.getUser();

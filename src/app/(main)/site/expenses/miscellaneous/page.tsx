@@ -362,7 +362,7 @@ export default function MiscellaneousExpensesPage() {
         enableColumnFilter: false,
         Cell: ({ row }) => (
           <Box sx={{ display: "flex", gap: 0.5 }}>
-            <IconButton
+            <IconButton aria-label="View"
               size="small"
               onClick={() => handleView(row.original)}
               color="info"
@@ -380,7 +380,7 @@ export default function MiscellaneousExpensesPage() {
                 <WalletIcon fontSize="small" />
               </IconButton>
             )}
-            <IconButton
+            <IconButton aria-label="Edit"
               size="small"
               onClick={() => handleEdit(row.original)}
               disabled={!canEdit}
@@ -389,7 +389,7 @@ export default function MiscellaneousExpensesPage() {
             >
               <Edit fontSize="small" />
             </IconButton>
-            <IconButton
+            <IconButton aria-label="Cancel"
               size="small"
               onClick={() => handleCancelClick(row.original)}
               disabled={!canEdit}

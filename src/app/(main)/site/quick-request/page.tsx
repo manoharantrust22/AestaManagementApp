@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useMemo, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -83,7 +84,7 @@ interface CartItem {
 
 const QUICK_QTY_PRESETS = [1, 5, 10, 25, 50];
 
-const todayIso = () => new Date().toISOString().split("T")[0];
+const todayIso = () => todayIST();
 
 const formatDateLabel = (iso: string) => {
   const d = new Date(iso + "T00:00:00");

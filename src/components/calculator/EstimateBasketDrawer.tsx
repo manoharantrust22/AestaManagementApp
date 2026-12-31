@@ -92,7 +92,7 @@ function BasketItemRow({
             </Typography>
           )}
         </Box>
-        <IconButton size="small" onClick={onRemove} color="error" sx={{ mt: -0.5 }}>
+        <IconButton aria-label="Delete" size="small" onClick={onRemove} color="error" sx={{ mt: -0.5 }}>
           <DeleteRoundedIcon fontSize="small" />
         </IconButton>
       </Box>
@@ -162,7 +162,7 @@ export function EstimateBasketDrawer({
                 </IconButton>
               </span>
             </Tooltip>
-            <IconButton size="small" onClick={onClose}>
+            <IconButton aria-label="Close" size="small" onClick={onClose}>
               <CloseRoundedIcon fontSize="small" />
             </IconButton>
           </Box>

@@ -121,7 +121,7 @@ export default function EditGroupStockTransactionDialog({
               variant="outlined"
             />
           </Box>
-          <IconButton onClick={handleClose} size="small">
+          <IconButton aria-label="Close" onClick={handleClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>

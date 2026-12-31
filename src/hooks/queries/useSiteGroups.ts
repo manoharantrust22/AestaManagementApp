@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient, ensureFreshSession } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -570,7 +571,7 @@ export function useAddGroupStockPurchase() {
           material_id: data.materialId,
           brand_id: data.brandId || null,
           transaction_type: "purchase",
-          transaction_date: new Date().toISOString().split("T")[0],
+          transaction_date: todayIST(),
           quantity: data.quantity,
           unit_cost: data.unitCost,
           total_cost: totalCost,
@@ -605,7 +606,7 @@ export function useAddGroupStockPurchase() {
           .update({
             current_qty: newQty,
             avg_unit_cost: newAvgCost,
-            last_received_date: new Date().toISOString().split("T")[0],
+            last_received_date: todayIST(),
             updated_at: new Date().toISOString(),
           })
           .eq("id", existingInventory.id);
@@ -619,7 +620,7 @@ export function useAddGroupStockPurchase() {
             brand_id: data.brandId || null,
             current_qty: data.quantity,
             avg_unit_cost: data.unitCost,
-            last_received_date: new Date().toISOString().split("T")[0],
+            last_received_date: todayIST(),
           });
       }
 
@@ -675,7 +676,7 @@ export function useRecordGroupStockUsage() {
 
       const unitCost = inventory.avg_unit_cost || 0;
       const totalCost = data.quantity * unitCost;
-      const transactionDate = data.transactionDate || new Date().toISOString().split("T")[0];
+      const transactionDate = data.transactionDate || todayIST();
 
       // Insert usage transaction
       const { data: transaction, error: txError } = await (supabase as any)
@@ -943,7 +944,7 @@ export function useBatchRecordGroupStockUsage() {
 
         const unitCost = inventory.avg_unit_cost || 0;
         const totalCost = entry.quantity * unitCost;
-        const transactionDate = entry.transactionDate || new Date().toISOString().split("T")[0];
+        const transactionDate = entry.transactionDate || todayIST();
 
         const insertData = {
           site_group_id: data.groupId,

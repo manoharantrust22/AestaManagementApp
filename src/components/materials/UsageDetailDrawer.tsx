@@ -994,7 +994,7 @@ export default function UsageDetailDrawer({
           >
             {materialName}
           </Typography>
-          <IconButton size="small" onClick={onClose} edge="end">
+          <IconButton aria-label="Close" size="small" onClick={onClose} edge="end">
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>

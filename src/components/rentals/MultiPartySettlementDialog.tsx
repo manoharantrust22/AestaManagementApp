@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useMemo, useState } from "react";
 import {
   Alert,
@@ -63,7 +64,7 @@ const WALLET_PAYMENT_MODE_MAP: Record<string, "cash" | "upi" | "bank_transfer"> 
   Cheque: "bank_transfer",
 };
 
-const today = new Date().toISOString().split("T")[0];
+const today = todayIST();
 
 export function MultiPartySettlementDialog({ open, onClose, order, focusedPartyType }: MultiPartySettlementDialogProps) {
   const settleParty = useCreateRentalSettlementParty();

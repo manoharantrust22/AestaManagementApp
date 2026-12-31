@@ -266,7 +266,7 @@ export default function SitePaymentPlanDrawer({
           label={siteName ? `Site: ${siteName}` : "Site plan"}
           sx={{ mr: 1 }}
         />
-        <IconButton onClick={onClose}>
+        <IconButton aria-label="Close" onClick={onClose}>
           <Close />
         </IconButton>
       </Box>
@@ -487,7 +487,7 @@ export default function SitePaymentPlanDrawer({
                     </TableCell>
                     {editing && (
                       <TableCell align="right">
-                        <IconButton onClick={() => handleDeletePhase(phase.id)}>
+                        <IconButton aria-label="Delete" onClick={() => handleDeletePhase(phase.id)}>
                           <Delete />
                         </IconButton>
                       </TableCell>

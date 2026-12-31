@@ -327,7 +327,7 @@ export default function ContractSettlementEditDialog({
             <EditIcon color="primary" />
             <Typography variant="h6" component="span">Edit Settlement</Typography>
           </Box>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </DialogTitle>
@@ -614,7 +614,7 @@ export default function ContractSettlementEditDialog({
                         <ZoomInIcon sx={{ color: "white" }} />
                       </Box>
                       {/* Delete button */}
-                      <IconButton
+                      <IconButton aria-label="Close"
                         size="small"
                         onClick={(e) => {
                           e.stopPropagation();

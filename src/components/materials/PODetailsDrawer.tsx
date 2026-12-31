@@ -206,7 +206,7 @@ export default function PODetailsDrawer({
             sx={{ mt: 0.5 }}
           />
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </Box>

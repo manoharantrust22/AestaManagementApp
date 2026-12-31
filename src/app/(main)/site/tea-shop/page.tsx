@@ -1786,7 +1786,7 @@ export default function TeaShopPage() {
                           </TableCell>
                           <TableCell align="center">
                             <Box sx={{ display: "flex", gap: 0.5, justifyContent: "center" }}>
-                              <IconButton
+                              <IconButton aria-label="Edit"
                                 size="small"
                                 onClick={() => {
                                   setEditingEntry(entry);
@@ -1797,7 +1797,7 @@ export default function TeaShopPage() {
                               >
                                 <Edit fontSize="small" />
                               </IconButton>
-                              <IconButton
+                              <IconButton aria-label="Delete"
                                 size="small"
                                 color="error"
                                 onClick={() => handleDeleteEntry(entry.id)}
@@ -2024,7 +2024,7 @@ export default function TeaShopPage() {
                         {/* Proof */}
                         <TableCell align="center">
                           {proofUrl ? (
-                            <IconButton
+                            <IconButton aria-label="View"
                               size="small"
                               onClick={() => window.open(proofUrl, "_blank")}
                               color="primary"
@@ -2039,14 +2039,14 @@ export default function TeaShopPage() {
                         {/* Actions */}
                         <TableCell align="center">
                           <Box sx={{ display: "flex", gap: 0.5, justifyContent: "center" }}>
-                            <IconButton
+                            <IconButton aria-label="Edit"
                               size="small"
                               onClick={() => handleEditSettlement(settlement)}
                               disabled={!canEdit}
                             >
                               <Edit fontSize="small" />
                             </IconButton>
-                            <IconButton
+                            <IconButton aria-label="Delete"
                               size="small"
                               color="error"
                               onClick={() => handleDeleteSettlement(settlement.id, settlementSource)}

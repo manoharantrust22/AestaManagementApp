@@ -575,7 +575,7 @@ export default function PhotoCaptureButton({
           />
         </Box>
         {/* Remove button - now outside the overflow:hidden container */}
-        <IconButton
+        <IconButton aria-label="Close"
           size="small"
           onClick={handleRemove}
           disabled={disabled}
@@ -654,7 +654,7 @@ export default function PhotoCaptureButton({
               {getStatusText()}
             </Typography>
             {/* Cancel button for compact mode */}
-            <IconButton
+            <IconButton aria-label="Cancel"
               size="small"
               onClick={(e) => { e.stopPropagation(); handleCancel(); }}
               sx={{

@@ -250,7 +250,7 @@ function WeekDetailDialog({
               sx={{ fontWeight: 700 }}
             />
           )}
-          <IconButton size="small" onClick={onClose}>
+          <IconButton aria-label="Close" size="small" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>

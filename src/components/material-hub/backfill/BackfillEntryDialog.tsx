@@ -98,7 +98,7 @@ export default function BackfillEntryDialog({
             The work already happened. Skip the request → approval → PO → delivery chain — record it as a single completed transaction.
           </Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

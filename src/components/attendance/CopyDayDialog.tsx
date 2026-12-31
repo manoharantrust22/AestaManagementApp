@@ -185,7 +185,7 @@ export default function CopyDayDialog({
             </Typography>
           </Box>
         </Stack>
-        <IconButton
+        <IconButton aria-label="Close"
           onClick={handleClose}
           size="small"
           sx={{ position: "absolute", right: 8, top: 8 }}

@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useMemo, useEffect } from "react";
 import {
   Dialog,
@@ -91,7 +92,7 @@ export default function AddHistoricalPurchaseDialog({
 
   const [error, setError] = useState("");
   const [purchaseDate, setPurchaseDate] = useState(
-    new Date().toISOString().split("T")[0]
+    todayIST()
   );
   const [payingSiteId, setPayingSiteId] = useState<string>(siteId);
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
@@ -341,7 +342,7 @@ export default function AddHistoricalPurchaseDialog({
       }
 
       // Reset form
-      setPurchaseDate(new Date().toISOString().split("T")[0]);
+      setPurchaseDate(todayIST());
       setPayingSiteId(siteId);
       setSelectedVendor(null);
       setVendorName("");
@@ -394,7 +395,7 @@ export default function AddHistoricalPurchaseDialog({
           <HistoryIcon color="primary" />
           <Typography component="span" variant="h6">Add Historical Purchase</Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -486,7 +487,7 @@ export default function AddHistoricalPurchaseDialog({
                 inputLabel: { shrink: true },
                 input: {
                   inputProps: {
-                    max: new Date().toISOString().split("T")[0],
+                    max: todayIST(),
                   },
                 },
               }}
@@ -860,7 +861,7 @@ export default function AddHistoricalPurchaseDialog({
                           {formatCurrency(item.quantity * item.unitPrice)}
                         </TableCell>
                         <TableCell>
-                          <IconButton
+                          <IconButton aria-label="Delete"
                             size="small"
                             color="error"
                             onClick={() => handleRemoveItem(index)}

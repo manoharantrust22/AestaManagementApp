@@ -141,7 +141,7 @@ export function GroupDetailPane({
         }}
       >
         {showBack && (
-          <IconButton size="small" onClick={onBack} sx={{ ml: -0.5 }}>
+          <IconButton aria-label="Back" size="small" onClick={onBack} sx={{ ml: -0.5 }}>
             <ArrowBack sx={{ fontSize: 20 }} />
           </IconButton>
         )}

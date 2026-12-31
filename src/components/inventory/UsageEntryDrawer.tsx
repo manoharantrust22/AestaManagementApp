@@ -292,7 +292,7 @@ export default function UsageEntryDrawer({
         }}
       >
         <Typography variant="h6">Record Material Usage</Typography>
-        <IconButton onClick={onClose}>
+        <IconButton aria-label="Close" onClick={onClose}>
           <CloseIcon />
         </IconButton>
       </Box>

@@ -148,7 +148,7 @@ export default function CreateSiteGroupDialog({
     <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         Create Site Group
-        <IconButton onClick={handleClose} size="small">
+        <IconButton aria-label="Close" onClick={handleClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

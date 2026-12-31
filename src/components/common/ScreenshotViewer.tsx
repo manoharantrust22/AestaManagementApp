@@ -199,7 +199,7 @@ export default function ScreenshotViewer({
             <Typography variant="body2" color="white" sx={{ minWidth: 50, textAlign: "center" }}>
               {Math.round(zoom * 100)}%
             </Typography>
-            <IconButton
+            <IconButton aria-label="Zoom in"
               onClick={handleZoomIn}
               disabled={zoom >= 3}
               sx={{ color: "white" }}
@@ -214,7 +214,7 @@ export default function ScreenshotViewer({
             </IconButton>
 
             {/* Close button */}
-            <IconButton
+            <IconButton aria-label="Close"
               onClick={onClose}
               sx={{
                 color: "white",
@@ -232,7 +232,7 @@ export default function ScreenshotViewer({
         {/* Navigation arrows */}
         {hasMultipleImages && (
           <>
-            <IconButton
+            <IconButton aria-label="Previous"
               onClick={handlePrevious}
               sx={{
                 position: "absolute",
@@ -251,7 +251,7 @@ export default function ScreenshotViewer({
               <ChevronLeftIcon fontSize="large" />
             </IconButton>
 
-            <IconButton
+            <IconButton aria-label="Next"
               onClick={handleNext}
               sx={{
                 position: "absolute",

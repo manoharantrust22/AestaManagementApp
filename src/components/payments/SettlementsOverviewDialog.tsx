@@ -330,7 +330,7 @@ export default function SettlementsOverviewDialog({
                 )}
               </Box>
             </Box>
-            <IconButton size="small" onClick={onClose}>
+            <IconButton aria-label="Close" size="small" onClick={onClose}>
               <CloseIcon />
             </IconButton>
           </Box>
@@ -504,7 +504,7 @@ export default function SettlementsOverviewDialog({
                             </Box>
                           }
                           actionIcon={
-                            <IconButton
+                            <IconButton aria-label="Zoom in"
                               sx={{ color: "white" }}
                               size="small"
                             >
@@ -553,7 +553,7 @@ export default function SettlementsOverviewDialog({
               outline: "none",
             }}
           >
-            <IconButton
+            <IconButton aria-label="Close"
               onClick={() => setLightboxOpen(false)}
               sx={{
                 position: "absolute",

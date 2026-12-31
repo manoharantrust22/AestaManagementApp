@@ -16,6 +16,7 @@
  * Direct UI code never calls recordSpend; only domain settlement services do.
  */
 
+import { todayIST } from "@/lib/utils/localDate";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   WalletBalance,
@@ -471,7 +472,7 @@ export async function recordDeposit(
     p_site_id: input.site_id,
     p_amount: input.amount,
     p_transaction_date:
-      input.transaction_date ?? new Date().toISOString().slice(0, 10),
+      input.transaction_date ?? todayIST(),
     p_payment_mode: input.payment_mode,
     p_proof_url: input.proof_url ?? null,
     p_notes: input.notes ?? null,
@@ -514,7 +515,7 @@ export async function recordReturn(
       user_id: input.engineer_id,
       transaction_type: "return",
       amount: input.amount,
-      transaction_date: input.transaction_date ?? new Date().toISOString().slice(0, 10),
+      transaction_date: input.transaction_date ?? todayIST(),
       site_id: input.site_id,
       description: input.description ?? null,
       payment_mode: input.payment_mode,
@@ -552,7 +553,7 @@ export async function recordSpend(
     p_engineer_id: input.engineer_id,
     p_site_id: input.site_id,
     p_amount: input.amount,
-    p_transaction_date: input.transaction_date ?? new Date().toISOString().slice(0, 10),
+    p_transaction_date: input.transaction_date ?? todayIST(),
     p_payment_mode: input.payment_mode,
     p_proof_url: input.proof_url ?? null,
     p_notes: input.notes ?? null,

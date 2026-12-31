@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState } from "react";
 import {
   Box,
@@ -24,7 +25,7 @@ interface DeliveryVerificationFormProps {
 
 export function DeliveryVerificationForm({ open, onClose, order }: DeliveryVerificationFormProps) {
   const confirmDelivery = useConfirmRentalDelivery();
-  const [deliveryDate, setDeliveryDate] = useState(new Date().toISOString().split("T")[0]);
+  const [deliveryDate, setDeliveryDate] = useState(todayIST());
   const [actualTransportCost, setActualTransportCost] = useState(
     order.transport_cost_outward?.toString() ?? "0"
   );

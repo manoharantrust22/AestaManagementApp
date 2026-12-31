@@ -223,7 +223,7 @@ export function VendorQuoteDialog({
             : lockedVendor
               ? "Add material to inventory"
               : "Record vendor quote"}
-          <IconButton
+          <IconButton aria-label="Close"
             onClick={onClose}
             sx={{ position: "absolute", right: 8, top: 8 }}
             size="small"

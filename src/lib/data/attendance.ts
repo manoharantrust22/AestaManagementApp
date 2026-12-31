@@ -1,3 +1,4 @@
+import { todayIST } from "@/lib/utils/localDate";
 import { createClient } from "@/lib/supabase/server";
 import dayjs from "dayjs";
 
@@ -36,8 +37,8 @@ export async function getAttendancePageData(
 
   // Default date range: current week (last 7 days)
   const defaultDateFrom =
-    dateFrom || dayjs().subtract(7, "days").format("YYYY-MM-DD");
-  const defaultDateTo = dateTo || dayjs().format("YYYY-MM-DD");
+    dateFrom || dayjs(todayIST()).subtract(7, "days").format("YYYY-MM-DD");
+  const defaultDateTo = dateTo || dayjs(todayIST()).format("YYYY-MM-DD");
 
   // Fetch all data in parallel
   const [
@@ -111,8 +112,8 @@ export async function getAttendancePageData(
       .from("site_holidays")
       .select("*")
       .eq("site_id", siteId)
-      .gte("date", dayjs().subtract(30, "days").format("YYYY-MM-DD"))
-      .lte("date", dayjs().add(30, "days").format("YYYY-MM-DD"))
+      .gte("date", dayjs(todayIST()).subtract(30, "days").format("YYYY-MM-DD"))
+      .lte("date", dayjs(todayIST()).add(30, "days").format("YYYY-MM-DD"))
       .order("date", { ascending: false }),
   ]);
 

@@ -307,7 +307,7 @@ export default function BrandedMaterialWizard({
             {name.trim() || "Untitled product"}
           </Typography>
         </Box>
-        <IconButton onClick={handleClose} size="small" sx={{ minWidth: 44, minHeight: 44 }}>
+        <IconButton aria-label="Close" onClick={handleClose} size="small" sx={{ minWidth: 44, minHeight: 44 }}>
           <CloseIcon />
         </IconButton>
       </Box>

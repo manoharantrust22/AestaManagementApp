@@ -294,7 +294,7 @@ export default function RentalStoreInventoryTab({
             <Typography variant="h6" component="span">
               {editingItem ? "Edit Inventory Item" : "Add Inventory Item"}
             </Typography>
-            <IconButton onClick={handleCloseDialog} size="small">
+            <IconButton aria-label="Close" onClick={handleCloseDialog} size="small">
               <CloseIcon />
             </IconButton>
           </Box>

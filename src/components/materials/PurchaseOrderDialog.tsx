@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Dialog,
@@ -117,7 +118,7 @@ export default function PurchaseOrderDialog({
   const { data: groupMembership } = useSiteGroupMembership(siteId);
 
   // Get today's date in YYYY-MM-DD format
-  const today = new Date().toISOString().split("T")[0];
+  const today = todayIST();
 
   const [error, setError] = useState("");
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
@@ -395,7 +396,7 @@ export default function PurchaseOrderDialog({
         }
       }
 
-      setPurchaseDate(new Date().toISOString().split("T")[0]);
+      setPurchaseDate(todayIST());
       setExpectedDeliveryDate("");
       setDeliveryAddress("");
       setPaymentTerms("");
@@ -803,7 +804,7 @@ export default function PurchaseOrderDialog({
         <Typography component="span" variant="h6">
           {isEdit ? `Edit PO ${purchaseOrder.po_number}` : "Create Purchase Order"}
         </Typography>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -1570,7 +1571,7 @@ export default function PurchaseOrderDialog({
                             {formatCurrency(itemTotal + itemTax)}
                           </TableCell>
                           <TableCell>
-                            <IconButton
+                            <IconButton aria-label="Delete"
                               size="small"
                               color="error"
                               onClick={() => handleRemoveItem(index)}

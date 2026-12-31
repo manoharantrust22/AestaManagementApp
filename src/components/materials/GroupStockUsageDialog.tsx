@@ -158,7 +158,7 @@ export default function GroupStockUsageDialog({
     >
       <DialogTitle sx={{ display: "flex", alignItems: "center", gap: 1 }}>
         {step === "preview" && (
-          <IconButton size="small" onClick={() => setStep("form")}>
+          <IconButton aria-label="Back" size="small" onClick={() => setStep("form")}>
             <ArrowBackIcon />
           </IconButton>
         )}

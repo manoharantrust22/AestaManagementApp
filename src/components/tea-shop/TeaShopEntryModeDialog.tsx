@@ -55,7 +55,7 @@ export default function TeaShopEntryModeDialog({
           <Typography variant="h6" component="span" fontWeight={600}>
             T&S Entry Type
           </Typography>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>

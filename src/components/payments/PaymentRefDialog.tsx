@@ -170,7 +170,7 @@ export default function PaymentRefDialog({
             <ReceiptIcon color="primary" />
             <Typography variant="h6" component="span">Payment Details</Typography>
           </Box>
-          <IconButton size="small" onClick={onClose}>
+          <IconButton aria-label="Close" size="small" onClick={onClose}>
             <CloseIcon />
           </IconButton>
         </Box>

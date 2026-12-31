@@ -262,10 +262,10 @@ export default function ChecklistSettingsPage() {
                           )}
                         </Box>
                         <Stack direction="row" spacing={0.5}>
-                          <IconButton size="small" disabled={!canEdit} onClick={() => openEdit(t)}>
+                          <IconButton aria-label="Edit" size="small" disabled={!canEdit} onClick={() => openEdit(t)}>
                             <Edit fontSize="small" />
                           </IconButton>
-                          <IconButton size="small" color="error" disabled={!canEdit} onClick={() => handleDelete(t)}>
+                          <IconButton aria-label="Delete" size="small" color="error" disabled={!canEdit} onClick={() => handleDelete(t)}>
                             <Delete fontSize="small" />
                           </IconButton>
                         </Stack>

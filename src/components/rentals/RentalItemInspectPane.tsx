@@ -175,11 +175,11 @@ export function RentalItemInspectPane({
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
           {item && (
-            <IconButton size="small" onClick={() => setEditOpen(true)} title="Edit item">
+            <IconButton aria-label="Edit" size="small" onClick={() => setEditOpen(true)} title="Edit item">
               <EditIcon fontSize="small" />
             </IconButton>
           )}
-          <IconButton size="small" onClick={onClose}>
+          <IconButton aria-label="Close" size="small" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>
@@ -380,7 +380,7 @@ export function RentalItemInspectPane({
                             {idx === 0 && hasStrictCheapest && (
                               <Chip label="CHEAPEST" size="small" color="success" variant="outlined" sx={{ fontSize: 9, height: 18 }} />
                             )}
-                            <IconButton
+                            <IconButton aria-label="Edit"
                               size="small"
                               onClick={() => { setEditingInvId(inv.id); setEditingRate(String(inv.rate)); setAddVendorOpen(false); }}
                               title="Edit rate"

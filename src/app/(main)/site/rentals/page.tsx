@@ -841,7 +841,7 @@ export default function SiteRentalsPage() {
               {itemPhotosDialog.vendorName}
             </Typography>
           </Box>
-          <IconButton
+          <IconButton aria-label="Close"
             onClick={() => setItemPhotosDialog({ open: false, items: [], vendorName: "" })}
             size="small"
           >

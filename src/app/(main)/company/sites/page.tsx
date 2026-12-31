@@ -1276,14 +1276,14 @@ export default function CompanySitesPage() {
         size: 120,
         Cell: ({ row }) => (
           <Box sx={{ display: "flex", gap: 0.5 }}>
-            <IconButton
+            <IconButton aria-label="Edit"
               size="small"
               onClick={() => handleOpenDialog(row.original)}
               disabled={!canEdit}
             >
               <Edit fontSize="small" />
             </IconButton>
-            <IconButton
+            <IconButton aria-label="Delete"
               size="small"
               color="error"
               onClick={() => handleDelete(row.original.id)}
@@ -1443,7 +1443,7 @@ export default function CompanySitesPage() {
           <Typography variant="h6" fontWeight={600}>
             {editingSite ? "Edit Site" : "Add New Site"}
           </Typography>
-          <IconButton onClick={() => setDialogOpen(false)} size="small">
+          <IconButton aria-label="Close" onClick={() => setDialogOpen(false)} size="small">
             <Close />
           </IconButton>
         </Box>
@@ -2348,7 +2348,7 @@ export default function CompanySitesPage() {
       >
         <DialogTitle>
           Contract Document
-          <IconButton
+          <IconButton aria-label="Open"
             onClick={() => window.open(currentPdfUrl, "_blank")}
             sx={{ position: "absolute", right: 8, top: 8 }}
           >

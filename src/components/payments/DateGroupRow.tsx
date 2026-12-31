@@ -729,7 +729,7 @@ export default function DateGroupRow({
                 </Typography>
               )}
             </Box>
-            <IconButton onClick={() => setProofDialogOpen(false)} size="small">
+            <IconButton aria-label="Close" onClick={() => setProofDialogOpen(false)} size="small">
               <CloseIcon />
             </IconButton>
           </Box>

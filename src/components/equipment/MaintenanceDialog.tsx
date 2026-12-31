@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalDateString, todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -57,7 +58,7 @@ export default function MaintenanceDialog({
   const [error, setError] = useState("");
   const [formData, setFormData] = useState<EquipmentMaintenanceFormData>({
     equipment_id: "",
-    maintenance_date: new Date().toISOString().split("T")[0],
+    maintenance_date: todayIST(),
     maintenance_type: "routine" as MaintenanceType,
   });
 
@@ -73,10 +74,10 @@ export default function MaintenanceDialog({
 
       setFormData({
         equipment_id: equipment.id,
-        maintenance_date: new Date().toISOString().split("T")[0],
+        maintenance_date: todayIST(),
         maintenance_type: "routine",
         condition_before: equipment.condition || undefined,
-        next_maintenance_date: nextDate.toISOString().split("T")[0],
+        next_maintenance_date: toLocalDateString(nextDate),
       });
     }
     setError("");
@@ -124,7 +125,7 @@ export default function MaintenanceDialog({
       <DialogTitle>
         <Box display="flex" justifyContent="space-between" alignItems="center">
           <Typography variant="h6" component="span">Record Maintenance</Typography>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>

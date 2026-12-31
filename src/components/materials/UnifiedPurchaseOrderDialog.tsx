@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalDateString, todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Dialog,
@@ -238,7 +239,7 @@ export default function UnifiedPurchaseOrderDialog({
   // Form state
   // ============================================================================
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = todayIST();
 
   // Helper to convert date string to YYYY-MM-DD format for HTML date input
   const toDateInputFormat = (dateStr: string | null | undefined): string => {
@@ -246,7 +247,7 @@ export default function UnifiedPurchaseOrderDialog({
     try {
       const date = new Date(dateStr);
       if (isNaN(date.getTime())) return "";
-      return date.toISOString().split("T")[0];
+      return toLocalDateString(date);
     } catch {
       return "";
     }
@@ -1584,7 +1585,7 @@ export default function UnifiedPurchaseOrderDialog({
             </Box>
           )}
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

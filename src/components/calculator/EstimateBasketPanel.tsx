@@ -149,7 +149,7 @@ function BasketItemRow({
           )}
         </Box>
 
-        <IconButton size="small" onClick={onRemove} color="error" sx={{ mt: -0.5 }}>
+        <IconButton aria-label="Delete" size="small" onClick={onRemove} color="error" sx={{ mt: -0.5 }}>
           <DeleteRoundedIcon fontSize="small" />
         </IconButton>
       </Box>

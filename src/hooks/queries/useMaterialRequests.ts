@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient, ensureFreshSession } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -284,7 +285,7 @@ export function useCreateMaterialRequest() {
             section_id: data.section_id || null, // Convert undefined to null for UUID
             requested_by: data.requested_by!,
             request_number: requestNumber,
-            request_date: data.request_date || new Date().toISOString().split("T")[0],
+            request_date: data.request_date || todayIST(),
             required_by_date: data.required_by_date || null,
             priority: data.priority,
             status: data.status ?? "pending",
@@ -369,7 +370,7 @@ export function useCreateMaterialRequest() {
         section_id: variables.section_id || null,
         requested_by: variables.requested_by!,
         request_number: `MR-PENDING-${optimisticId.slice(-6).toUpperCase()}`,
-        request_date: new Date().toISOString().split("T")[0],
+        request_date: todayIST(),
         required_by_date: variables.required_by_date || null,
         priority: variables.priority,
         status: "pending" as const,
@@ -1491,7 +1492,7 @@ export function useConvertRequestToPO() {
           vendor_id: data.vendor_id,
           po_number: poNumber,
           status: "draft",
-          order_date: new Date().toISOString().split("T")[0],
+          order_date: todayIST(),
           expected_delivery_date: data.expected_delivery_date,
           delivery_address: data.delivery_address,
           delivery_location_id: data.delivery_location_id,
@@ -1607,7 +1608,7 @@ export function useConvertRequestToPO() {
         loading_cost: null,
         unloading_cost: null,
         total_landed_cost: item.unit_price,
-        recorded_date: new Date().toISOString().split("T")[0],
+        recorded_date: todayIST(),
         source: "purchase",
         source_reference: poNumber,
         quantity: item.quantity,

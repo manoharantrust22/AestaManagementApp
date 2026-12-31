@@ -128,10 +128,10 @@ export default function PhotoFullscreenDialog({
             </Typography>
           </Box>
           <Box sx={{ display: "flex", gap: 1 }}>
-            <IconButton onClick={handleDownload} sx={{ color: "white" }}>
+            <IconButton aria-label="Download" onClick={handleDownload} sx={{ color: "white" }}>
               <DownloadIcon />
             </IconButton>
-            <IconButton onClick={onClose} sx={{ color: "white" }}>
+            <IconButton aria-label="Close" onClick={onClose} sx={{ color: "white" }}>
               <CloseIcon />
             </IconButton>
           </Box>

@@ -254,7 +254,7 @@ export function MidAttendanceEntryDrawer({
             {contractTitle}
           </Typography>
         </Box>
-        <IconButton size="small" onClick={onClose} sx={{ color: tradeColor.contrastText }}>
+        <IconButton aria-label="Close" size="small" onClick={onClose} sx={{ color: tradeColor.contrastText }}>
           <CloseIcon />
         </IconButton>
       </Box>

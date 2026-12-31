@@ -665,7 +665,7 @@ export default function HistoricalRentalDialog({
             : isEditMode
               ? "Edit Historical Rental Record"
               : "Add Historical Rental Record"}
-        <IconButton
+        <IconButton aria-label="Close"
           onClick={handleClose}
           disabled={isBusy}
           sx={{ position: "absolute", right: 8, top: 8 }}
@@ -746,7 +746,7 @@ export default function HistoricalRentalDialog({
                 <Typography variant="body2" noWrap sx={{ flex: 1, color: "success.dark" }}>
                   {calculationSheetFileName}
                 </Typography>
-                <IconButton size="small" onClick={() => { setCalculationSheetUrl(null); setCalculationSheetFileName(""); }}>
+                <IconButton aria-label="Close" size="small" onClick={() => { setCalculationSheetUrl(null); setCalculationSheetFileName(""); }}>
                   <CloseIcon fontSize="small" />
                 </IconButton>
               </Box>
@@ -964,7 +964,7 @@ export default function HistoricalRentalDialog({
                               </Typography>
                             </TableCell>
                             <TableCell>
-                              <IconButton size="small" onClick={() => removeItem(idx)}>
+                              <IconButton aria-label="Delete" size="small" onClick={() => removeItem(idx)}>
                                 <DeleteIcon fontSize="small" />
                               </IconButton>
                             </TableCell>
@@ -1201,7 +1201,7 @@ export default function HistoricalRentalDialog({
                               {PAYMENT_MODES.map((m) => <MenuItem key={m.value} value={m.value}>{m.label}</MenuItem>)}
                             </Select>
                           </FormControl>
-                          <IconButton size="small" onClick={() => removeAdvance(idx)} sx={{ mt: 0.5 }}>
+                          <IconButton aria-label="Delete" size="small" onClick={() => removeAdvance(idx)} sx={{ mt: 0.5 }}>
                             <DeleteIcon fontSize="small" />
                           </IconButton>
                         </Box>

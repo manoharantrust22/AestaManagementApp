@@ -8,6 +8,7 @@
 
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useCallback, useMemo, useReducer } from "react";
 
 import { extractJson } from "@/lib/ai-ingestion/extractJson";
@@ -54,7 +55,7 @@ function initial(initialMode: IngestionMode | null, lockedSiteId?: string | null
     mode: initialMode,
     ctx: {
       siteId: lockedSiteId ?? null,
-      defaultDate: new Date().toISOString().slice(0, 10),
+      defaultDate: todayIST(),
       billUrls: [],
       purchaseId: null,
     },

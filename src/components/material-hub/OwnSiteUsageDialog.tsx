@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Dialog,
@@ -80,7 +81,7 @@ export default function OwnSiteUsageDialog({
 
   const [quantity, setQuantity] = useState<number>(0);
   const [usageDate, setUsageDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
+    todayIST()
   );
   const [workDescription, setWorkDescription] = useState<string>("");
   const [sectionId, setSectionId] = useState<string | null>(null);
@@ -151,7 +152,7 @@ export default function OwnSiteUsageDialog({
     if (open) return;
     setPool(null);
     setQuantity(0);
-    setUsageDate(new Date().toISOString().split("T")[0]);
+    setUsageDate(todayIST());
     setWorkDescription("");
     setSectionId(null);
     setError("");
@@ -220,7 +221,7 @@ export default function OwnSiteUsageDialog({
             </Typography>
           </Box>
         </Box>
-        <IconButton onClick={onClose} sx={{ position: "absolute", right: 8, top: 8 }}>
+        <IconButton aria-label="Close" onClick={onClose} sx={{ position: "absolute", right: 8, top: 8 }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>

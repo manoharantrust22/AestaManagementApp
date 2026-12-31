@@ -307,12 +307,12 @@ export default function TradesSettingsPage() {
               </span>
             </Tooltip>
           )}
-          <IconButton size="small" disabled={!canEdit} onClick={() => openEdit(c)}>
+          <IconButton aria-label="Edit" size="small" disabled={!canEdit} onClick={() => openEdit(c)}>
             <Edit fontSize="small" />
           </IconButton>
           {/* Built-in trades can't be deleted, only disabled. */}
           {!c.is_system_seed && (
-            <IconButton size="small" color="error" disabled={!canEdit || saving} onClick={() => handleDelete(c)}>
+            <IconButton aria-label="Delete" size="small" color="error" disabled={!canEdit || saving} onClick={() => handleDelete(c)}>
               <Delete fontSize="small" />
             </IconButton>
           )}

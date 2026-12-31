@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient, ensureFreshSession } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -298,7 +299,7 @@ export function useCreatePurchaseOrder() {
           vendor_id: data.vendor_id,
           po_number: poNumber,
           status: data.status || "draft",
-          order_date: data.order_date || new Date().toISOString().split("T")[0],
+          order_date: data.order_date || todayIST(),
           expected_delivery_date: data.expected_delivery_date,
           delivery_address: data.delivery_address,
           delivery_location_id: data.delivery_location_id,
@@ -429,7 +430,7 @@ export function useCreatePurchaseOrder() {
         loading_cost: null,
         unloading_cost: null,
         total_landed_cost: item.unit_price,
-        recorded_date: new Date().toISOString().split("T")[0],
+        recorded_date: todayIST(),
         source: "purchase",
         source_reference: poNumber,
         quantity: item.quantity,
@@ -479,7 +480,7 @@ export function useCreatePurchaseOrder() {
         vendor_id: variables.vendor_id,
         po_number: `PO-PENDING-${optimisticId.slice(-6).toUpperCase()}`,
         status: variables.status || "draft",
-        order_date: variables.order_date || new Date().toISOString().split("T")[0],
+        order_date: variables.order_date || todayIST(),
         expected_delivery_date: variables.expected_delivery_date || null,
         delivery_address: variables.delivery_address || null,
         delivery_location_id: variables.delivery_location_id || null,
@@ -762,7 +763,7 @@ export function useUpdatePurchaseOrder() {
                           .update({
                             current_qty: newQty,
                             avg_unit_cost: newAvgCost,
-                            last_received_date: new Date().toISOString().split("T")[0],
+                            last_received_date: todayIST(),
                             updated_at: new Date().toISOString(),
                             batch_code: refCode,
                           })
@@ -776,7 +777,7 @@ export function useUpdatePurchaseOrder() {
                             brand_id: item.brand_id || null,
                             current_qty: Number(item.quantity),
                             avg_unit_cost: Number(item.unit_price),
-                            last_received_date: new Date().toISOString().split("T")[0],
+                            last_received_date: todayIST(),
                             batch_code: refCode,
                           })
                           .select("id")
@@ -795,7 +796,7 @@ export function useUpdatePurchaseOrder() {
                         site_group_id: siteGroupId,
                         inventory_id: inventoryId,
                         transaction_type: "purchase",
-                        transaction_date: result.order_date || new Date().toISOString().split("T")[0],
+                        transaction_date: result.order_date || todayIST(),
                         material_id: item.material_id,
                         brand_id: item.brand_id || null,
                         quantity: Number(item.quantity),
@@ -2442,7 +2443,7 @@ export function useRecordDelivery() {
                     purchase_order_id: po.id,
                     vendor_id: po.vendor_id,
                     vendor_name: po.vendor?.name || null,
-                    purchase_date: new Date().toISOString().split("T")[0],
+                    purchase_date: todayIST(),
                     total_amount: totalAmount,
                     transport_cost: po.transport_cost || 0,
                     status: "recorded", // Use "recorded" for both group stock and own site
@@ -2567,7 +2568,7 @@ export function useRecordDelivery() {
                               .update({
                                 current_qty: newQty,
                                 avg_unit_cost: newAvgCost,
-                                last_received_date: new Date().toISOString().split("T")[0],
+                                last_received_date: todayIST(),
                                 updated_at: new Date().toISOString(),
                                 batch_code: expense.ref_code, // Update batch code (latest batch)
                               })
@@ -2582,7 +2583,7 @@ export function useRecordDelivery() {
                                 brand_id: item.brand_id || null,
                                 current_qty: Number(item.quantity),
                                 avg_unit_cost: Number(item.unit_price),
-                                last_received_date: new Date().toISOString().split("T")[0],
+                                last_received_date: todayIST(),
                                 batch_code: expense.ref_code, // Store batch code for usage tracking
                               })
                               .select("id")
@@ -2603,7 +2604,7 @@ export function useRecordDelivery() {
                             site_group_id: siteGroupId,
                             inventory_id: inventoryId,
                             transaction_type: "purchase",
-                            transaction_date: po.order_date || new Date().toISOString().split("T")[0],
+                            transaction_date: po.order_date || todayIST(),
                             material_id: item.material_id,
                             brand_id: item.brand_id || null,
                             quantity: Number(item.quantity),
@@ -3329,7 +3330,7 @@ export function useRecordAndVerifyDelivery() {
                                   .update({
                                     current_qty: newQty,
                                     avg_unit_cost: newAvgCost,
-                                    last_received_date: new Date().toISOString().split("T")[0],
+                                    last_received_date: todayIST(),
                                     updated_at: new Date().toISOString(),
                                     batch_code: refCode,
                                   })
@@ -3343,7 +3344,7 @@ export function useRecordAndVerifyDelivery() {
                                     brand_id: item.brand_id || null,
                                     current_qty: Number(effQty),
                                     avg_unit_cost: Number(effRate),
-                                    last_received_date: new Date().toISOString().split("T")[0],
+                                    last_received_date: todayIST(),
                                     batch_code: refCode,
                                   })
                                   .select("id")
@@ -3363,7 +3364,7 @@ export function useRecordAndVerifyDelivery() {
                                 site_group_id: siteGroupId,
                                 inventory_id: inventoryId,
                                 transaction_type: "purchase",
-                                transaction_date: po.order_date || new Date().toISOString().split("T")[0],
+                                transaction_date: po.order_date || todayIST(),
                                 material_id: item.material_id,
                                 brand_id: item.brand_id || null,
                                 quantity: Number(effQty),
@@ -3905,7 +3906,7 @@ export function usePushBatchToSettlement() {
           purchase_order_id: po.id,
           vendor_id: po.vendor_id,
           vendor_name: (po.vendor as any)?.name || null,
-          purchase_date: po.order_date || new Date().toISOString().split("T")[0],
+          purchase_date: po.order_date || todayIST(),
           total_amount: totalAmount,
           transport_cost: po.transport_cost || 0,
           status: "recorded",
@@ -4102,7 +4103,7 @@ export function usePushBatchToSettlement() {
                 batch_code: batchRefCode,
                 current_qty: item.quantity || 0,
                 avg_unit_cost: unitCost,
-                last_received_date: po.order_date || new Date().toISOString().split("T")[0],
+                last_received_date: po.order_date || todayIST(),
               })
               .select("id")
               .single();
@@ -4121,7 +4122,7 @@ export function usePushBatchToSettlement() {
           site_group_id: siteGroupId,
           inventory_id: inventoryId,
           transaction_type: "purchase",
-          transaction_date: po.order_date || new Date().toISOString().split("T")[0],
+          transaction_date: po.order_date || todayIST(),
           material_id: item.material_id,
           brand_id: item.brand_id,
           quantity: item.quantity,

@@ -91,7 +91,7 @@ export default function EquipmentPriceDialog({
           <Typography variant="h6" component="span">
             Add Store Price{targetLabel ? ` — ${targetLabel}` : ""}
           </Typography>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>

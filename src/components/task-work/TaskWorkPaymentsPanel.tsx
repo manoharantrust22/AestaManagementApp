@@ -297,7 +297,7 @@ export default function TaskWorkPaymentsPanel({
                       </IconButton>
                     )}
                     {canEdit && (
-                      <IconButton
+                      <IconButton aria-label="Delete"
                         size="small"
                         color="error"
                         onClick={() => setPendingDelete(h)}

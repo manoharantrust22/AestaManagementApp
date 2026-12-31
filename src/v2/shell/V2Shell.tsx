@@ -146,7 +146,8 @@ export default function V2Shell({ children }: { children: ReactNode }) {
     } catch (e) {
       console.error("[V2Shell] Sign out error:", e);
     }
-    router.replace("/login");
+    // A full page load, so nothing of this person stays in memory.
+    window.location.assign("/login");
   };
 
   const initial = (userProfile?.name || "U").charAt(0).toUpperCase();

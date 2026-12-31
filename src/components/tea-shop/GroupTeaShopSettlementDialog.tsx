@@ -352,7 +352,7 @@ export default function GroupTeaShopSettlementDialog({
             <GroupsIcon color="primary" />
             <Typography variant="h6" component="span">Group Settlement</Typography>
           </Box>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>

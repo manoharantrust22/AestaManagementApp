@@ -120,7 +120,7 @@ export default function HardDeleteCancelledDialog({
             Permanently delete cancelled settlement
           </Typography>
         </Box>
-        <IconButton onClick={handleClose} size="small" disabled={loading}>
+        <IconButton aria-label="Close" onClick={handleClose} size="small" disabled={loading}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>

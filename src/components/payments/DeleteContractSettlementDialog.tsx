@@ -200,7 +200,7 @@ export default function DeleteContractSettlementDialog({
             Delete Settlement
           </Typography>
         </Box>
-        <IconButton onClick={handleClose} size="small">
+        <IconButton aria-label="Close" onClick={handleClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useMemo } from "react";
 import {
   Dialog,
@@ -92,7 +93,7 @@ export default function WeeklyUsageReportDialog({
   });
 
   // Default to today's date
-  const [usageDate, setUsageDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [usageDate, setUsageDate] = useState(() => todayIST());
   const [error, setError] = useState("");
   const [entries, setEntries] = useState<UsageEntryRow[]>([]);
 
@@ -257,7 +258,7 @@ export default function WeeklyUsageReportDialog({
           <ReportIcon color="primary" />
           <Typography component="span" variant="h6">Usage Report Entry</Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -288,7 +289,7 @@ export default function WeeklyUsageReportDialog({
                 inputLabel: { shrink: true },
                 input: {
                   inputProps: {
-                    max: new Date().toISOString().split("T")[0]
+                    max: todayIST()
                   }
                 }
               }}
@@ -483,7 +484,7 @@ export default function WeeklyUsageReportDialog({
                           {formatCurrency(entry.quantity * entry.unitCost)}
                         </TableCell>
                         <TableCell>
-                          <IconButton
+                          <IconButton aria-label="Delete"
                             size="small"
                             color="error"
                             onClick={() => handleRemoveEntry(index)}

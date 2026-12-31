@@ -203,7 +203,7 @@ export default function GenericMaterialForm({
           </Typography>
           <Typography sx={{ fontSize: 16, fontWeight: 700 }}>{name.trim() || "Untitled material"}</Typography>
         </Box>
-        <IconButton onClick={handleClose} size="small" sx={{ minWidth: 44, minHeight: 44 }}>
+        <IconButton aria-label="Close" onClick={handleClose} size="small" sx={{ minWidth: 44, minHeight: 44 }}>
           <CloseIcon />
         </IconButton>
       </Box>

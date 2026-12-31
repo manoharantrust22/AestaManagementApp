@@ -121,7 +121,7 @@ export default function VerifyDeliveryDialog({
             {order.rental_order_number} · {order.vendor?.name ?? "—"}
           </Typography>
         </Box>
-        <IconButton onClick={onClose} disabled={busy} size="small">
+        <IconButton aria-label="Close" onClick={onClose} disabled={busy} size="small">
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>

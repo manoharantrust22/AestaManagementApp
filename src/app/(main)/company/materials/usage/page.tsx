@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalDateString } from "@/lib/utils/localDate";
 import React from "react";
 import {
   Box,
@@ -372,8 +373,8 @@ export default function CompanyMaterialUsagePage() {
 
   const { data: rows = [], isLoading } = useMaterialUsageLedger({
     ...ledgerFilters,
-    from_date: fromDate ? fromDate.toISOString().split("T")[0] : undefined,
-    to_date: toDate ? toDate.toISOString().split("T")[0] : undefined,
+    from_date: fromDate ? toLocalDateString(fromDate) : undefined,
+    to_date: toDate ? toLocalDateString(toDate) : undefined,
   });
 
   const materialGroups = React.useMemo(() => {
@@ -664,7 +665,7 @@ export default function CompanyMaterialUsagePage() {
         materialId={drawerMaterial?.id ?? null}
         materialName={drawerMaterial?.name ?? ""}
         siteId={scopeMode === "site" ? selectedSiteId : undefined}
-        scopeKey={`company:${scopeMode}:${scopeMode === "site" ? selectedSiteId : selectedGroupId ?? ""}:${fromDate ? fromDate.toISOString().split("T")[0] : ""}:${toDate ? toDate.toISOString().split("T")[0] : ""}`}
+        scopeKey={`company:${scopeMode}:${scopeMode === "site" ? selectedSiteId : selectedGroupId ?? ""}:${fromDate ? toLocalDateString(fromDate) : ""}:${toDate ? toLocalDateString(toDate) : ""}`}
         canEdit={scopeMode === "site" && !!selectedSiteId}
       />
     </Box>

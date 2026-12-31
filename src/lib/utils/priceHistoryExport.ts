@@ -3,6 +3,7 @@
  * Handles exporting price history data to CSV and PDF formats
  */
 
+import { todayIST } from "@/lib/utils/localDate";
 import Papa from "papaparse";
 import type { PriceHistoryWithDetails, VendorInventoryWithDetails } from "@/types/material.types";
 
@@ -64,7 +65,7 @@ export function exportPriceHistoryToCSV(data: PriceExportData): void {
   const url = URL.createObjectURL(blob);
 
   const brandSuffix = selectedBrand ? `_${selectedBrand.replace(/\s+/g, "_")}` : "";
-  const filename = `${materialName.replace(/\s+/g, "_")}${brandSuffix}_Price_History_${new Date().toISOString().split("T")[0]}.csv`;
+  const filename = `${materialName.replace(/\s+/g, "_")}${brandSuffix}_Price_History_${todayIST()}.csv`;
 
   const link = document.createElement("a");
   link.href = url;
@@ -108,7 +109,7 @@ export function exportVendorPricingToCSV(data: PriceExportData): void {
   const url = URL.createObjectURL(blob);
 
   const brandSuffix = selectedBrand ? `_${selectedBrand.replace(/\s+/g, "_")}` : "";
-  const filename = `${materialName.replace(/\s+/g, "_")}${brandSuffix}_Vendor_Pricing_${new Date().toISOString().split("T")[0]}.csv`;
+  const filename = `${materialName.replace(/\s+/g, "_")}${brandSuffix}_Vendor_Pricing_${todayIST()}.csv`;
 
   const link = document.createElement("a");
   link.href = url;

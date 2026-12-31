@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalDateString, todayIST } from "@/lib/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient, ensureFreshSession } from "@/lib/supabase/client";
 import { wrapQueryFn } from "@/lib/utils/timeout";
@@ -595,7 +596,7 @@ export function useReceiveEquipmentTransfer() {
         .from("equipment_transfers")
         .update({
           status: "received",
-          received_date: new Date().toISOString().split("T")[0],
+          received_date: todayIST(),
           received_by: user?.user?.id,
           received_at: new Date().toISOString(),
           receiving_photos: receiving_photos || [],
@@ -717,7 +718,7 @@ export function useMaintenanceAlerts() {
         )
         .eq("is_active", true)
         .not("next_maintenance_date", "is", null)
-        .lt("next_maintenance_date", now.toISOString().split("T")[0])
+        .lt("next_maintenance_date", toLocalDateString(now))
         .order("next_maintenance_date");
 
       // Get equipment due soon
@@ -732,8 +733,8 @@ export function useMaintenanceAlerts() {
         )
         .eq("is_active", true)
         .not("next_maintenance_date", "is", null)
-        .gte("next_maintenance_date", now.toISOString().split("T")[0])
-        .lte("next_maintenance_date", sevenDaysFromNow.toISOString().split("T")[0])
+        .gte("next_maintenance_date", toLocalDateString(now))
+        .lte("next_maintenance_date", toLocalDateString(sevenDaysFromNow))
         .order("next_maintenance_date");
 
       // Get equipment at site for too long (90+ days without maintenance)
@@ -749,7 +750,7 @@ export function useMaintenanceAlerts() {
         .eq("is_active", true)
         .eq("current_location_type", "site")
         .or(
-          `last_maintenance_date.is.null,last_maintenance_date.lt.${ninetyDaysAgo.toISOString().split("T")[0]}`
+          `last_maintenance_date.is.null,last_maintenance_date.lt.${toLocalDateString(ninetyDaysAgo)}`
         )
         .order("deployed_at");
 

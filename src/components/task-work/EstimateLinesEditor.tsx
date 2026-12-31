@@ -196,7 +196,7 @@ export default function EstimateLinesEditor({
               >
                 {inr(lineTotal)}/day
               </Typography>
-              <IconButton size="small" onClick={() => removeLine(i)}>
+              <IconButton aria-label="Delete" size="small" onClick={() => removeLine(i)}>
                 <DeleteIcon fontSize="small" />
               </IconButton>
             </Stack>

@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import {
   Dialog,
@@ -102,7 +103,7 @@ export default function RecordAndVerifyDeliveryDialog({
   // Form state
   const [error, setError] = useState("");
   const [deliveryDate, setDeliveryDate] = useState(
-    new Date().toISOString().split("T")[0]
+    todayIST()
   );
   const [showAdditionalDetails, setShowAdditionalDetails] = useState(false);
   const [challanNumber, setChallanNumber] = useState("");
@@ -198,7 +199,7 @@ export default function RecordAndVerifyDeliveryDialog({
     }
 
     setDeliveryDate(
-      purchaseOrder?.order_date || new Date().toISOString().split("T")[0]
+      purchaseOrder?.order_date || todayIST()
     );
     setShowAdditionalDetails(false);
     setChallanNumber("");
@@ -370,7 +371,7 @@ export default function RecordAndVerifyDeliveryDialog({
     setDeliveryDate(
       checked
         ? ""
-        : purchaseOrder?.order_date || new Date().toISOString().split("T")[0]
+        : purchaseOrder?.order_date || todayIST()
     );
   };
 
@@ -541,7 +542,7 @@ export default function RecordAndVerifyDeliveryDialog({
             PO: {purchaseOrder.po_number} • {purchaseOrder.vendor?.name}
           </Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -643,7 +644,7 @@ export default function RecordAndVerifyDeliveryDialog({
                           objectFit: "cover",
                         }}
                       />
-                      <IconButton
+                      <IconButton aria-label="Delete"
                         size="small"
                         onClick={() => handleRemovePhoto(index)}
                         sx={{

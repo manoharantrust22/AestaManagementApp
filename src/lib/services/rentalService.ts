@@ -3,6 +3,7 @@
  * Business logic for rental operations including advances and settlements
  */
 
+import { toLocalDateString } from "@/lib/utils/localDate";
 import { SupabaseClient } from "@supabase/supabase-js";
 import dayjs from "dayjs";
 import type {
@@ -505,7 +506,7 @@ export function calculateRentalCost(
     startDate: order.start_date,
     currentDate: isCompleted && actualReturnDate
       ? actualReturnDate
-      : now.toISOString().split("T")[0],
+      : toLocalDateString(now),
     expectedReturnDate: order.expected_return_date,
     actualReturnDate,
     isCompleted,

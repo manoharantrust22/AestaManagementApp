@@ -642,7 +642,8 @@ export default function MainLayout({
     } catch (error) {
       console.error("[MainLayout] Sign out error:", error);
     }
-    router.replace("/login");
+    // A full page load, so nothing of this person stays in memory.
+    window.location.assign("/login");
   };
 
   const handleSettings = () => {

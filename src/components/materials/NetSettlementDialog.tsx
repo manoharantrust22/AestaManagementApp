@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect } from "react";
 import {
   Alert,
@@ -69,7 +70,7 @@ export default function NetSettlementDialog({
   const [paymentMode, setPaymentMode] = useState<string>("upi");
   const [paymentSource, setPaymentSource] = useState<string>("company");
   const [paymentDate, setPaymentDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
+    todayIST()
   );
   const [paymentReference, setPaymentReference] = useState<string>("");
   const [paymentProof, setPaymentProof] = useState<UploadedFile | null>(null);
@@ -104,7 +105,7 @@ export default function NetSettlementDialog({
       setError(null);
       setPaymentMode("upi");
       setPaymentSource("company");
-      setPaymentDate(new Date().toISOString().split("T")[0]);
+      setPaymentDate(todayIST());
       setPaymentReference("");
       setPaymentProof(null);
       setSubcontractId("");
@@ -238,7 +239,7 @@ export default function NetSettlementDialog({
         <Typography variant="h6" component="span">
           {step === 1 ? "Net Settlement" : "Payment Details"}
         </Typography>
-        <IconButton
+        <IconButton aria-label="Close"
           onClick={handleClose}
           disabled={netSettlement.isPending}
           sx={{ position: "absolute", right: 8, top: 8 }}

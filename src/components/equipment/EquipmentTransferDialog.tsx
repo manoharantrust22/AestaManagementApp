@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -62,7 +63,7 @@ export default function EquipmentTransferDialog({
   const [formData, setFormData] = useState<EquipmentTransferFormData>({
     equipment_id: "",
     to_location_type: "site" as EquipmentLocationType,
-    transfer_date: new Date().toISOString().split("T")[0],
+    transfer_date: todayIST(),
   });
 
   useEffect(() => {
@@ -71,7 +72,7 @@ export default function EquipmentTransferDialog({
         equipment_id: equipment.id,
         to_location_type:
           equipment.current_location_type === "warehouse" ? "site" : "warehouse",
-        transfer_date: new Date().toISOString().split("T")[0],
+        transfer_date: todayIST(),
         condition_at_handover: equipment.condition || undefined,
       });
     }
@@ -123,7 +124,7 @@ export default function EquipmentTransferDialog({
       <DialogTitle>
         <Box display="flex" justifyContent="space-between" alignItems="center">
           <Typography variant="h6" component="span">Transfer Equipment</Typography>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>

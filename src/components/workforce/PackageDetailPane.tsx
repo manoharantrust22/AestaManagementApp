@@ -153,7 +153,7 @@ export function PackageDetailPane({
         }}
       >
         {showBack && (
-          <IconButton size="small" onClick={onBack} sx={{ ml: -0.5 }}>
+          <IconButton aria-label="Back" size="small" onClick={onBack} sx={{ ml: -0.5 }}>
             <ArrowBack sx={{ fontSize: 20 }} />
           </IconButton>
         )}
@@ -169,7 +169,7 @@ export function PackageDetailPane({
         </Box>
         {canEdit && (
           <>
-            <IconButton size="small" onClick={(e) => setMenuAnchor(e.currentTarget)} title="More">
+            <IconButton aria-label="More actions" size="small" onClick={(e) => setMenuAnchor(e.currentTarget)} title="More">
               <MoreVert sx={{ fontSize: 18, color: wsColors.muted }} />
             </IconButton>
             <Menu anchorEl={menuAnchor} open={!!menuAnchor} onClose={() => setMenuAnchor(null)}>

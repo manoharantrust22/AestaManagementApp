@@ -230,7 +230,7 @@ export default function SettlementEditDialog({
             {record.laborerName} - {dayjs(record.date).format("DD MMM YYYY")}
           </Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

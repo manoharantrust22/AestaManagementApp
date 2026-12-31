@@ -14,6 +14,7 @@
  *    then record the net remainder on the larger.
  */
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState } from "react";
 import {
   Box,
@@ -79,7 +80,7 @@ export default function RaisedSettlementsPanel({ groupId }: { groupId: string | 
     setErr(null);
     try {
       const { larger, smaller, offsetAmount, netAmount } = confirmPair;
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayIST();
       // Cancel the reciprocal: an adjustment offset on BOTH (settles the smaller
       // in full; the larger keeps the net remainder). Reuses the proven payment
       // mutation — no new settle engine.

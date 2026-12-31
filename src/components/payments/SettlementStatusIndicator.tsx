@@ -250,7 +250,7 @@ export default function SettlementStatusIndicator({
             }}
           >
             <Typography variant="h6" component="span">{selectedProof?.title}</Typography>
-            <IconButton onClick={() => setProofDialogOpen(false)} size="small">
+            <IconButton aria-label="Close" onClick={() => setProofDialogOpen(false)} size="small">
               <CloseIcon />
             </IconButton>
           </Box>

@@ -280,7 +280,7 @@ export default function DateViewDetailsDialog({
           </Box>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             {getStatusChip()}
-            <IconButton onClick={onClose} size="small">
+            <IconButton aria-label="Close" onClick={onClose} size="small">
               <CloseIcon />
             </IconButton>
           </Box>
@@ -856,7 +856,7 @@ export default function DateViewDetailsDialog({
               ? "Company Payment Proof"
               : "Engineer Settlement Proof"}
           </Typography>
-          <IconButton
+          <IconButton aria-label="Close"
             onClick={() => setViewingProof(null)}
             sx={{
               color: "white",

@@ -5,6 +5,7 @@
  * Coordinates background sync for different data tiers.
  */
 
+import { todayIST } from "@/lib/utils/localDate";
 import { QueryClient } from "@tanstack/react-query";
 import { queryKeys, cacheTTL } from "./keys";
 import { cleanupPersistedCache } from "./persistor";
@@ -294,7 +295,7 @@ export class BackgroundSyncOrchestrator {
     if (!this.config.enabled || !siteId) return;
 
     try {
-      const today = new Date().toISOString().split("T")[0];
+      const today = todayIST();
 
       const queriesToSync = [
         queryKeys.attendance.today(siteId),

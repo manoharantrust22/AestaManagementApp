@@ -247,7 +247,7 @@ export default function BackfillAIDialog({
                 : `Step 3 of 3 · Preview ${rows.length} record${rows.length !== 1 ? "s" : ""}. Adjust anything before saving.`}
           </Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -823,7 +823,7 @@ function PreviewRow({
         </select>
       </Box>
       <Box component="td" sx={cellSx}>
-        <IconButton onClick={onRemove} size="small" sx={{ width: 24, height: 24 }}>
+        <IconButton aria-label="Close" onClick={onRemove} size="small" sx={{ width: 24, height: 24 }}>
           <CloseIcon sx={{ fontSize: 12, color: hubTokens.muted }} />
         </IconButton>
       </Box>

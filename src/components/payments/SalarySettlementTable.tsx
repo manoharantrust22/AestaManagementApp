@@ -1618,7 +1618,7 @@ export default function SalarySettlementTable({
               ? "Company Payment Proof"
               : "Engineer Settlement Proof"}
           </Typography>
-          <IconButton
+          <IconButton aria-label="Close"
             onClick={() => setViewingProof(null)}
             sx={{
               color: "white",

@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalDateString, todayIST } from "@/lib/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient, ensureFreshSession } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -733,7 +734,7 @@ export function useRecordPriceEntry() {
           loading_cost: data.loading_cost || null,
           unloading_cost: data.unloading_cost || null,
           total_landed_cost: totalLandedCost,
-          recorded_date: data.recorded_date ?? new Date().toISOString().split("T")[0],
+          recorded_date: data.recorded_date ?? todayIST(),
           source: data.source,
           source_reference: data.source_reference || null,
           quantity: data.quantity || null,
@@ -748,7 +749,7 @@ export function useRecordPriceEntry() {
 
       // Only update vendor inventory current price for today's entries.
       // Historical price records should not overwrite the vendor's current price.
-      const today = new Date().toISOString().split("T")[0];
+      const today = todayIST();
       const isToday = !data.recorded_date || data.recorded_date === today;
 
       if (isToday) {
@@ -871,7 +872,7 @@ export function usePriceTrend(
         .from("price_history")
         .select("recorded_date, price, total_landed_cost, vendor_id")
         .eq("material_id", materialId)
-        .gte("recorded_date", startDate.toISOString().split("T")[0])
+        .gte("recorded_date", toLocalDateString(startDate))
         .order("recorded_date");
 
       if (vendorId) {

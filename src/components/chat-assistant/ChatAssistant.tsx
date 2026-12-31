@@ -82,7 +82,7 @@ export default function ChatAssistant({ open, onClose }: ChatAssistantProps) {
               </Typography>
             </Box>
             <Box>
-              <IconButton
+              <IconButton aria-label="Delete"
                 onClick={clearChat}
                 size="small"
                 sx={{ color: "white", mr: 0.5 }}
@@ -90,7 +90,7 @@ export default function ChatAssistant({ open, onClose }: ChatAssistantProps) {
               >
                 <DeleteOutlineIcon fontSize="small" />
               </IconButton>
-              <IconButton
+              <IconButton aria-label="Close"
                 onClick={onClose}
                 size="small"
                 sx={{ color: "white" }}

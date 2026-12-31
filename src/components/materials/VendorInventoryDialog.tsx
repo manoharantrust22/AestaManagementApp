@@ -261,7 +261,7 @@ export default function VendorInventoryDialog({
         }}
       >
         <Typography variant="h6" component="span">{getDialogTitle()}</Typography>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

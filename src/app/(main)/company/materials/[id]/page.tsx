@@ -159,7 +159,7 @@ export default function MaterialDetailsPage() {
                 >
                   Edit
                 </Button>
-                <IconButton color="error" onClick={handleDelete} size="small">
+                <IconButton aria-label="Delete" color="error" onClick={handleDelete} size="small">
                   <DeleteIcon />
                 </IconButton>
               </>

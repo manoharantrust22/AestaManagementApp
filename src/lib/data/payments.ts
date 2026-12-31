@@ -1,3 +1,4 @@
+import { todayIST } from "@/lib/utils/localDate";
 import { createClient } from "@/lib/supabase/server";
 import dayjs from "dayjs";
 import isBetween from "dayjs/plugin/isBetween";
@@ -39,8 +40,8 @@ export async function getPaymentPageData(
   const supabase = await createClient();
 
   // Default date range: last 30 days
-  const defaultDateFrom = dateFrom || dayjs().subtract(30, "days").format("YYYY-MM-DD");
-  const defaultDateTo = dateTo || dayjs().format("YYYY-MM-DD");
+  const defaultDateFrom = dateFrom || dayjs(todayIST()).subtract(30, "days").format("YYYY-MM-DD");
+  const defaultDateTo = dateTo || dayjs(todayIST()).format("YYYY-MM-DD");
 
   // Build queries with optional date filters
   let dailyQuery = supabase
@@ -426,7 +427,7 @@ export function calculateWeeklyPaymentSummary(
   const marketLaborPending = marketRecords.reduce((sum, r) => sum + r.amount, 0);
   const contractLaborPending = contractRecords.reduce((sum, r) => sum + r.amount, 0);
 
-  const isCurrentWeek = dayjs().isBetween(weekStart, weekEnd, "day", "[]");
+  const isCurrentWeek = dayjs(todayIST()).isBetween(weekStart, weekEnd, "day", "[]");
 
   return {
     weekStart,

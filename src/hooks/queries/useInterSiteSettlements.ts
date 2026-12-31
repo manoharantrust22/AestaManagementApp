@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalDateString } from "@/lib/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient, ensureFreshSession } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -2100,7 +2101,7 @@ export function useNetSettlement() {
       const now = new Date();
       const year = now.getFullYear();
       const weekNumber = getWeekNumber(now);
-      const today = now.toISOString().split("T")[0];
+      const today = toLocalDateString(now);
 
       // Step 1: Calculate netting
       const amountA = balanceA.total_amount_owed;

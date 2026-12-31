@@ -24,6 +24,7 @@ import {
 } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { PossibleDuplicateNotice } from "@/components/common/PossibleDuplicateNotice";
 import type {
   ContractPaymentType,
   PaymentChannel,
@@ -302,6 +303,13 @@ export function RecordPaymentDialog({
             required
             fullWidth
             InputLabelProps={{ shrink: true }}
+          />
+
+          <PossibleDuplicateNotice
+            siteId={siteId}
+            amount={Number(amount) || 0}
+            date={paymentDate}
+            enabled={open}
           />
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>

@@ -32,7 +32,6 @@ import {
 } from "@mui/icons-material";
 import { forceResetAllCache } from "@/lib/cache/persistor";
 import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation";
 
 interface AccountTabProps {
   onSuccess?: (message: string) => void;
@@ -41,7 +40,6 @@ interface AccountTabProps {
 
 export default function AccountTab({ onSuccess, onError }: AccountTabProps) {
   const { userProfile, signOut } = useAuth();
-  const router = useRouter();
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const [showClearCacheDialog, setShowClearCacheDialog] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -51,7 +49,8 @@ export default function AccountTab({ onSuccess, onError }: AccountTabProps) {
     setLoading(true);
     try {
       await signOut();
-      router.push("/login");
+      // A full page load, so nothing of this person stays in memory.
+      window.location.assign("/login");
     } catch (error) {
       onError?.(error instanceof Error ? error.message : "Failed to sign out");
     } finally {

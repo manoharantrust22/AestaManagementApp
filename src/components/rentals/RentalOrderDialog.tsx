@@ -322,7 +322,7 @@ export default function RentalOrderDialog({
       <DialogTitle>
         <Box display="flex" alignItems="center" justifyContent="space-between">
           <Typography variant="h6" component="span">Create Rental Order</Typography>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>
@@ -616,7 +616,7 @@ export default function RentalOrderDialog({
                             ₹{amount.toLocaleString("en-IN")}
                           </TableCell>
                           <TableCell align="center">
-                            <IconButton
+                            <IconButton aria-label="Delete"
                               size="small"
                               color="error"
                               onClick={() => handleRemoveItem(li.tempId)}

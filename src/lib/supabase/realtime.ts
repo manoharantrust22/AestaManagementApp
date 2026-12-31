@@ -8,6 +8,7 @@
  * Supports multiple table subscriptions with configurable invalidation patterns.
  */
 
+import { todayIST } from "@/lib/utils/localDate";
 import { QueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -51,7 +52,7 @@ const REALTIME_CHANNELS: RealtimeChannelConfig[] = [
     getInvalidationKeys: (siteId) => [
       [...queryKeys.attendance.today(siteId)],
       [...queryKeys.attendance.active(siteId)],
-      [...queryKeys.attendance.byDate(siteId, new Date().toISOString().split("T")[0])],
+      [...queryKeys.attendance.byDate(siteId, todayIST())],
     ],
   },
   {
@@ -96,7 +97,7 @@ const REALTIME_CHANNELS: RealtimeChannelConfig[] = [
     table: "daily_material_usage",
     getInvalidationKeys: (siteId) => [
       [...queryKeys.materialUsage.bySite(siteId)],
-      [...queryKeys.materialUsage.byDate(siteId, new Date().toISOString().split("T")[0])],
+      [...queryKeys.materialUsage.byDate(siteId, todayIST())],
     ],
   },
 ];

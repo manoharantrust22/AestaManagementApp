@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useMemo, useState, useCallback } from "react";
 import {
   Avatar,
@@ -679,7 +680,7 @@ export default function LaborersContent({ initialData }: LaborersContentProps) {
       const { error } = await (supabase.from("laborers") as any)
         .update({
           status: "inactive",
-          deactivation_date: new Date().toISOString().split("T")[0],
+          deactivation_date: todayIST(),
         })
         .eq("id", deactivatingLaborer.id);
       if (error) throw error;
@@ -902,7 +903,7 @@ export default function LaborersContent({ initialData }: LaborersContentProps) {
             sx={{ display: "flex", gap: 0.25 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <IconButton
+            <IconButton aria-label="Edit"
               size="small"
               onClick={(e) => {
                 e.stopPropagation();

@@ -477,14 +477,14 @@ export default function TeamsPage() {
                 <People fontSize="small" />
               </IconButton>
             </Tooltip>
-            <IconButton
+            <IconButton aria-label="Edit"
               size="small"
               onClick={() => handleOpenDialog(row.original)}
               disabled={!canEdit}
             >
               <Edit fontSize="small" />
             </IconButton>
-            <IconButton
+            <IconButton aria-label="Delete"
               size="small"
               color="error"
               onClick={() =>

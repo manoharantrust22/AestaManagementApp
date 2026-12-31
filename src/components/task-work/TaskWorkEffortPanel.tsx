@@ -160,10 +160,10 @@ export default function TaskWorkEffortPanel({
                 secondaryAction={
                   canEdit ? (
                     <Box>
-                      <IconButton size="small" onClick={() => openEdit(l)}>
+                      <IconButton aria-label="Edit" size="small" onClick={() => openEdit(l)}>
                         <Edit fontSize="small" />
                       </IconButton>
-                      <IconButton
+                      <IconButton aria-label="Delete"
                         size="small"
                         color="error"
                         onClick={() =>

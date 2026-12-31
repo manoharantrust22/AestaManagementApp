@@ -199,7 +199,7 @@ export default function TaskWorkDetailDrawer({ open, onClose, pkg, onEdit }: Pro
             {pkg.title}
           </Typography>
         </Box>
-        <IconButton onClick={onClose}>
+        <IconButton aria-label="Close" onClick={onClose}>
           <CloseIcon />
         </IconButton>
       </Box>

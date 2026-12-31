@@ -130,7 +130,11 @@ export default function UnifiedSettlementDialog({
     unknown
   >({
     mutationFn: async (config: SettlementConfig) => {
-      return await processSettlement(supabase, config);
+      const result = await processSettlement(supabase, config);
+      // The service reports failure in the result instead of throwing; without
+      // this the dialog closed with "processed successfully" and saved nothing.
+      if (!result.success) throw new Error(result.error || "Settlement was not saved");
+      return result;
     },
     // Query keys that will be invalidated on success
     queryKey: ["settlements", selectedSite?.id],
@@ -420,7 +424,7 @@ export default function UnifiedSettlementDialog({
             )}
           </Box>
         </Box>
-        <IconButton onClick={onClose} size="small" sx={{ color: "white" }}>
+        <IconButton aria-label="Close" onClick={onClose} size="small" sx={{ color: "white" }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>

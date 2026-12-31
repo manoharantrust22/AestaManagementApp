@@ -529,7 +529,7 @@ export default function BulkUsageEntryDialog({
         }}
       >
         Bulk Material Usage Entry
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -652,7 +652,7 @@ export default function BulkUsageEntryDialog({
                 ),
                 endAdornment: searchTerm && (
                   <InputAdornment position="end">
-                    <IconButton size="small" onClick={() => setSearchTerm("")}>
+                    <IconButton aria-label="Clear" size="small" onClick={() => setSearchTerm("")}>
                       <ClearIcon fontSize="small" />
                     </IconButton>
                   </InputAdornment>

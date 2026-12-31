@@ -81,7 +81,7 @@ export default function DeliveryDetailsDialog({
               {delivery.grn_number}
             </Typography>
           </Box>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </DialogTitle>
@@ -379,7 +379,7 @@ export default function DeliveryDetailsDialog({
         >
           <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <Typography>Delivery Photo</Typography>
-            <IconButton onClick={() => setSelectedPhoto(null)} size="small">
+            <IconButton aria-label="Close" onClick={() => setSelectedPhoto(null)} size="small">
               <CloseIcon />
             </IconButton>
           </DialogTitle>

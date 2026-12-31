@@ -146,7 +146,7 @@ export default function BillVerificationDialog({
             />
           )}
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -243,7 +243,7 @@ export default function BillVerificationDialog({
                       zIndex: 10,
                     }}
                   >
-                    <IconButton
+                    <IconButton aria-label="Zoom out"
                       onClick={() => zoomOut()}
                       size="small"
                       sx={{ color: "white" }}
@@ -257,7 +257,7 @@ export default function BillVerificationDialog({
                     >
                       <FitScreenIcon fontSize="small" />
                     </IconButton>
-                    <IconButton
+                    <IconButton aria-label="Zoom in"
                       onClick={() => zoomIn()}
                       size="small"
                       sx={{ color: "white" }}

@@ -52,7 +52,7 @@ export default function SitePickerForMR({
         <Typography variant="subtitle1" fontWeight={700}>
           Select a Site
         </Typography>
-        <IconButton size="small" onClick={onClose} edge="end">
+        <IconButton aria-label="Close" size="small" onClick={onClose} edge="end">
           <CloseRoundedIcon fontSize="small" />
         </IconButton>
       </DialogTitle>

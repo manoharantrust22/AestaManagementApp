@@ -123,7 +123,7 @@ export default function AddMaterialWizard({ open, onClose, categories }: AddMate
         sx={{ display: "flex", alignItems: "center", px: 2.5, py: 1.75, borderBottom: 1, borderColor: "divider" }}
       >
         <Typography sx={{ flex: 1, fontSize: 16, fontWeight: 700 }}>Add material</Typography>
-        <IconButton onClick={handleClose} size="small" sx={{ minWidth: 44, minHeight: 44 }}>
+        <IconButton aria-label="Close" onClick={handleClose} size="small" sx={{ minWidth: 44, minHeight: 44 }}>
           <CloseIcon />
         </IconButton>
       </Box>

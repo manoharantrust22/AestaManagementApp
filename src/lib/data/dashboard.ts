@@ -1,3 +1,4 @@
+import { todayIST } from "@/lib/utils/localDate";
 import { createClient } from "@/lib/supabase/server";
 import dayjs from "dayjs";
 
@@ -58,9 +59,9 @@ export interface DashboardData {
  */
 export async function getDashboardData(siteId: string): Promise<DashboardData> {
   const supabase = await createClient();
-  const today = dayjs().format("YYYY-MM-DD");
-  const weekStart = dayjs().subtract(7, "days").format("YYYY-MM-DD");
-  const thirtyDaysAgo = dayjs().subtract(30, "days").format("YYYY-MM-DD");
+  const today = dayjs(todayIST()).format("YYYY-MM-DD");
+  const weekStart = dayjs(todayIST()).subtract(7, "days").format("YYYY-MM-DD");
+  const thirtyDaysAgo = dayjs(todayIST()).subtract(30, "days").format("YYYY-MM-DD");
 
   // Run all queries in parallel for optimal performance
   const [
@@ -133,7 +134,7 @@ export async function getDashboardData(siteId: string): Promise<DashboardData> {
       .from("daily_attendance")
       .select("date, daily_earnings")
       .eq("site_id", siteId)
-      .gte("date", dayjs().subtract(6, "days").format("YYYY-MM-DD"))
+      .gte("date", dayjs(todayIST()).subtract(6, "days").format("YYYY-MM-DD"))
       .lte("date", today),
 
     // Trend expenses (last 7 days)
@@ -141,7 +142,7 @@ export async function getDashboardData(siteId: string): Promise<DashboardData> {
       .from("expenses")
       .select("date, amount")
       .eq("site_id", siteId)
-      .gte("date", dayjs().subtract(6, "days").format("YYYY-MM-DD"))
+      .gte("date", dayjs(todayIST()).subtract(6, "days").format("YYYY-MM-DD"))
       .lte("date", today),
 
     // Expense breakdown (last 30 days)
@@ -215,7 +216,7 @@ export async function getDashboardData(siteId: string): Promise<DashboardData> {
 
   const weeklyTrendData: WeeklyTrendData[] = [];
   for (let i = 6; i >= 0; i--) {
-    const date = dayjs().subtract(i, "days");
+    const date = dayjs(todayIST()).subtract(i, "days");
     const dateStr = date.format("YYYY-MM-DD");
     weeklyTrendData.push({
       date: date.format("DD MMM"),

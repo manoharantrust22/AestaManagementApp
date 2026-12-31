@@ -254,7 +254,7 @@ export default function BackfillManualDialog({
             The work already happened. We&apos;ll collapse request, PO, delivery, and settlement into one record.
           </Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>

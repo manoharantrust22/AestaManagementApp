@@ -378,7 +378,7 @@ export default function DateSettlementsEditDialog({
             {dayjs(date).format("dddd, DD MMM YYYY")} - {records.length} records
           </Typography>
         </Box>
-        <IconButton onClick={onClose} size="small">
+        <IconButton aria-label="Close" onClick={onClose} size="small">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
@@ -582,7 +582,7 @@ export default function DateSettlementsEditDialog({
                         variant="outlined"
                         icon={currentSubcontract.status !== "unlinked" ? <LinkIcon /> : undefined}
                       />
-                      <IconButton
+                      <IconButton aria-label="Edit"
                         size="small"
                         onClick={() => setEditingSubcontract(true)}
                         title="Edit subcontract link"

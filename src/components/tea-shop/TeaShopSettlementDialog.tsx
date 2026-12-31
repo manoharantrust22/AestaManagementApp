@@ -775,7 +775,7 @@ export default function TeaShopSettlementDialog({
           <Typography variant="h6" component="span" fontWeight={700}>
             {isEditMode ? "Edit Settlement" : "Pay Shop"}
           </Typography>
-          <IconButton onClick={onClose} size="small">
+          <IconButton aria-label="Close" onClick={onClose} size="small">
             <CloseIcon />
           </IconButton>
         </Box>

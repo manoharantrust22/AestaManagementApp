@@ -1,5 +1,6 @@
 "use client";
 
+import { todayIST } from "@/lib/utils/localDate";
 import { useState, useEffect, useMemo } from "react";
 import {
   Dialog,
@@ -100,7 +101,7 @@ export default function RecordInterSitePaymentDialog({
   const [paymentMode, setPaymentMode] = useState<string>("upi");
   const [paymentSource, setPaymentSource] = useState<string>("company");
   const [paymentDate, setPaymentDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
+    todayIST()
   );
   const [paymentReference, setPaymentReference] = useState<string>("");
   const [paymentProof, setPaymentProof] = useState<UploadedFile | null>(null);
@@ -124,7 +125,7 @@ export default function RecordInterSitePaymentDialog({
     if (!open) {
       setPaymentMode("upi");
       setPaymentSource("company");
-      setPaymentDate(new Date().toISOString().split("T")[0]);
+      setPaymentDate(todayIST());
       setPaymentReference("");
       setPaymentProof(null);
       setSubcontractId("");
@@ -279,7 +280,7 @@ export default function RecordInterSitePaymentDialog({
           <SettlementIcon color="primary" />
           <Typography variant="h6" component="span">Record Inter-Site Payment</Typography>
         </Box>
-        <IconButton
+        <IconButton aria-label="Close"
           onClick={onClose}
           sx={{ position: "absolute", right: 8, top: 8 }}
         >
