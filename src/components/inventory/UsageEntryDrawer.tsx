@@ -349,8 +349,9 @@ export default function UsageEntryDrawer({
         {/* Category Filter - Hidden when pre-selected */}
         {!isPreSelected && (
           <FormControl fullWidth size="small">
-            <InputLabel>Filter by Category</InputLabel>
+            <InputLabel id="usage-entry-drawer-filter-by-category-label">Filter by Category</InputLabel>
             <Select
+              labelId="usage-entry-drawer-filter-by-category-label"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               label="Filter by Category"

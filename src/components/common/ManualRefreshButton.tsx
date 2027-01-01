@@ -136,6 +136,7 @@ export default function ManualRefreshButton() {
             MUI warns unless we wrap it. */}
         <span style={{ display: "inline-flex" }}>
           <IconButton
+            aria-label="Refresh data"
             onClick={handleRefresh}
             disabled={state === "loading"}
             color={getButtonColor()}

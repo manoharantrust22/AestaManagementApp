@@ -130,8 +130,9 @@ export default function TransactionEditDialog({
             InputLabelProps={{ shrink: true }}
           />
           <FormControl fullWidth>
-            <InputLabel>Payment Mode</InputLabel>
+            <InputLabel id="transaction-edit-dialog-payment-mode-label">Payment Mode</InputLabel>
             <Select
+              labelId="transaction-edit-dialog-payment-mode-label"
               value={form.payment_mode}
               label="Payment Mode"
               onChange={(e) => setForm({ ...form, payment_mode: e.target.value as PaymentMode })}

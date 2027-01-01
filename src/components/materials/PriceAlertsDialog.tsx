@@ -279,8 +279,9 @@ export default function PriceAlertsDialog({
 
               <Stack spacing={2}>
                 <FormControl fullWidth size="small">
-                  <InputLabel>Alert Type</InputLabel>
+                  <InputLabel id="price-alerts-dialog-alert-type-label">Alert Type</InputLabel>
                   <Select
+                    labelId="price-alerts-dialog-alert-type-label"
                     value={alertType}
                     label="Alert Type"
                     onChange={(e) => setAlertType(e.target.value as PriceAlertType)}

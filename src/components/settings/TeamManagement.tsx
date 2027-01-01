@@ -384,8 +384,9 @@ export default function TeamManagement({ onSuccess, onError }: TeamManagementPro
             </Grid>
             <Grid size={12}>
               <FormControl fullWidth>
-                <InputLabel>Role</InputLabel>
+                <InputLabel id="team-management-role-label">Role</InputLabel>
                 <Select
+                  labelId="team-management-role-label"
                   value={inviteData.role}
                   label="Role"
                   onChange={(e) =>

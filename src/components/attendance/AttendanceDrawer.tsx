@@ -3878,8 +3878,9 @@ export default function AttendanceDrawer({
                       <Grid container spacing={{ xs: 1, sm: 2 }} alignItems="flex-start">
                         <Grid size={{ xs: 6, sm: 5 }}>
                           <FormControl fullWidth size="small" disabled={isLocked}>
-                            <InputLabel>Role</InputLabel>
+                            <InputLabel id="attendance-drawer-role-label">Role</InputLabel>
                             <Select
+                              labelId="attendance-drawer-role-label"
                               value={entry.roleId}
                               onChange={(e) => {
                                 const newRole = laborRoles.find(r => r.id === e.target.value);

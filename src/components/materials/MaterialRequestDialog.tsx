@@ -854,8 +854,9 @@ export default function MaterialRequestDialog({
           {/* Section Selection */}
           <Grid size={{ xs: 12, md: 4 }}>
             <FormControl fullWidth>
-              <InputLabel>Section (Optional)</InputLabel>
+              <InputLabel id="material-request-dialog-section-optional-label">Section (Optional)</InputLabel>
               <Select
+                labelId="material-request-dialog-section-optional-label"
                 value={sectionId}
                 onChange={(e) => setSectionId(e.target.value)}
                 label="Section (Optional)"
@@ -946,8 +947,9 @@ export default function MaterialRequestDialog({
               </Grid>
               <Grid size={{ xs: 6, md: 4 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Priority</InputLabel>
+                  <InputLabel id="material-request-dialog-priority-label">Priority</InputLabel>
                   <Select
+                    labelId="material-request-dialog-priority-label"
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as RequestPriority)}
                     label="Priority"
@@ -1134,8 +1136,9 @@ export default function MaterialRequestDialog({
                 <Grid container spacing={1.5} alignItems="center">
                   <Grid size={{ xs: 12, md: 5 }}>
                     <FormControl fullWidth size="small">
-                      <InputLabel>Can size</InputLabel>
+                      <InputLabel id="material-request-dialog-can-size-label">Can size</InputLabel>
                       <Select
+                        labelId="material-request-dialog-can-size-label"
                         value={selectedPackId}
                         label="Can size"
                         onChange={(e) => setSelectedPackId(e.target.value)}

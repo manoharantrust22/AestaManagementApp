@@ -219,8 +219,9 @@ export default function CrewLaborerPayDialog({
               fullWidth
             />
             <FormControl fullWidth>
-              <InputLabel>Mode</InputLabel>
+              <InputLabel id="crew-laborer-pay-dialog-mode-label">Mode</InputLabel>
               <Select
+                labelId="crew-laborer-pay-dialog-mode-label"
                 value={paymentMode}
                 label="Mode"
                 onChange={(e) => {

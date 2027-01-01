@@ -253,8 +253,9 @@ export default function MarketLaborerDialog({
             <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
               {/* Role Select */}
               <FormControl sx={{ flex: 2 }} size="small">
-                <InputLabel>Role</InputLabel>
+                <InputLabel id="market-laborer-dialog-role-label">Role</InputLabel>
                 <Select
+                  labelId="market-laborer-dialog-role-label"
                   value={group.roleId}
                   label="Role"
                   onChange={(e) =>

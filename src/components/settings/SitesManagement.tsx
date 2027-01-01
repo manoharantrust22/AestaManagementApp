@@ -367,8 +367,9 @@ export default function SitesManagement() {
 
             <Grid size={{ xs: 12, md: 6 }}>
               <FormControl fullWidth>
-                <InputLabel>Site Type</InputLabel>
+                <InputLabel id="sites-management-site-type-label">Site Type</InputLabel>
                 <Select
+                  labelId="sites-management-site-type-label"
                   value={formData.site_type}
                   label="Site Type"
                   onChange={(e) =>
@@ -387,8 +388,9 @@ export default function SitesManagement() {
 
             <Grid size={{ xs: 12, md: 6 }}>
               <FormControl fullWidth>
-                <InputLabel>Status</InputLabel>
+                <InputLabel id="sites-management-status-label">Status</InputLabel>
                 <Select
+                  labelId="sites-management-status-label"
                   value={formData.status}
                   label="Status"
                   onChange={(e) =>

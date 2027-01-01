@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchInChunks } from "@/lib/utils/fetchInChunks";
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -111,16 +112,14 @@ export function useCombinedTeaShopEntries(
       }>>();
 
       if (groupEntryIds.length > 0) {
-        const { data: allocations, error: allocError } = await (supabase as any)
-          .from("tea_shop_entry_allocations")
-          .select("entry_id, site_id, allocated_amount, amount_paid, is_fully_paid, site:sites(id, name)")
-          .in("entry_id", groupEntryIds);
+        const allocations = await fetchInChunks<any>(groupEntryIds, (ids) =>
+          (supabase as any)
+            .from("tea_shop_entry_allocations")
+            .select("entry_id, site_id, allocated_amount, amount_paid, is_fully_paid, site:sites(id, name)")
+            .in("entry_id", ids)
+        );
 
-        if (allocError) {
-          console.warn("Error fetching allocations:", allocError.message);
-        }
-
-        (allocations || []).forEach((a: any) => {
+        allocations.forEach((a: any) => {
           if (!allocationMap.has(a.entry_id)) {
             allocationMap.set(a.entry_id, new Map());
           }

@@ -514,8 +514,9 @@ export default function VendorDrawer({
       {/* Sort Options */}
       <Box sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}>
         <FormControl size="small" sx={{ minWidth: 150 }}>
-          <InputLabel>Sort by</InputLabel>
+          <InputLabel id="vendor-drawer-sort-by-label">Sort by</InputLabel>
           <Select
+            labelId="vendor-drawer-sort-by-label"
             value={sortBy}
             label="Sort by"
             onChange={(e) => setSortBy(e.target.value as SortOption)}

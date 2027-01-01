@@ -1211,8 +1211,9 @@ export default function LaborersContent({ initialData }: LaborersContentProps) {
               </Grid>
               <Grid size={{ xs: 6, sm: 3 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Language</InputLabel>
+                  <InputLabel id="laborers-content-language-label">Language</InputLabel>
                   <Select
+                    labelId="laborers-content-language-label"
                     value={formData.language}
                     onChange={(e) =>
                       setFormData({
@@ -1231,8 +1232,9 @@ export default function LaborersContent({ initialData }: LaborersContentProps) {
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <FormControl fullWidth required>
-                  <InputLabel>Category</InputLabel>
+                  <InputLabel id="laborers-content-category-label">Category</InputLabel>
                   <Select
+                    labelId="laborers-content-category-label"
                     value={formData.category_id}
                     onChange={(e) =>
                       setFormData({
@@ -1257,8 +1259,9 @@ export default function LaborersContent({ initialData }: LaborersContentProps) {
                   required
                   disabled={!formData.category_id}
                 >
-                  <InputLabel>Role</InputLabel>
+                  <InputLabel id="laborers-content-role-label">Role</InputLabel>
                   <Select
+                    labelId="laborers-content-role-label"
                     value={formData.role_id}
                     onChange={(e) => {
                       const role = roles.find((r) => r.id === e.target.value);
@@ -1377,8 +1380,9 @@ export default function LaborersContent({ initialData }: LaborersContentProps) {
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <FormControl fullWidth required>
-                  <InputLabel>Laborer Type</InputLabel>
+                  <InputLabel id="laborers-content-laborer-type-label">Laborer Type</InputLabel>
                   <Select
+                    labelId="laborers-content-laborer-type-label"
                     value={formData.laborer_type}
                     onChange={(e) =>
                       setFormData({
@@ -1439,8 +1443,9 @@ export default function LaborersContent({ initialData }: LaborersContentProps) {
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, sm: 4 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Employment Type</InputLabel>
+                  <InputLabel id="laborers-content-employment-type-label">Employment Type</InputLabel>
                   <Select
+                    labelId="laborers-content-employment-type-label"
                     value={formData.employment_type}
                     onChange={(e) =>
                       setFormData({
@@ -1473,8 +1478,9 @@ export default function LaborersContent({ initialData }: LaborersContentProps) {
               </Grid>
               <Grid size={{ xs: 12, sm: 4 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Work Team (Optional)</InputLabel>
+                  <InputLabel id="laborers-content-work-team-optional-label">Work Team (Optional)</InputLabel>
                   <Select
+                    labelId="laborers-content-work-team-optional-label"
                     value={formData.team_id}
                     onChange={(e) =>
                       setFormData({ ...formData, team_id: e.target.value })
@@ -1506,8 +1512,9 @@ export default function LaborersContent({ initialData }: LaborersContentProps) {
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Status</InputLabel>
+                  <InputLabel id="laborers-content-status-label">Status</InputLabel>
                   <Select
+                    labelId="laborers-content-status-label"
                     value={formData.status}
                     onChange={(e) =>
                       setFormData({
@@ -1582,8 +1589,9 @@ export default function LaborersContent({ initialData }: LaborersContentProps) {
                   </Grid>
                   <Grid size={{ xs: 6, sm: 3 }}>
                     <FormControl fullWidth>
-                      <InputLabel>ID proof type</InputLabel>
+                      <InputLabel id="laborers-content-id-proof-type-label">ID proof type</InputLabel>
                       <Select
+                        labelId="laborers-content-id-proof-type-label"
                         value={formData.id_proof_type}
                         onChange={(e) =>
                           setFormData({

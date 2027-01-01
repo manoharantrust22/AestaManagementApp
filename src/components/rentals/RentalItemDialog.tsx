@@ -382,8 +382,9 @@ export default function RentalItemDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <InputLabel>Source Type</InputLabel>
+              <InputLabel id="rental-item-dialog-source-type-label">Source Type</InputLabel>
               <Select
+                labelId="rental-item-dialog-source-type-label"
                 value={formData.source_type}
                 label="Source Type"
                 onChange={(e) => handleChange("source_type", e.target.value)}
@@ -399,8 +400,9 @@ export default function RentalItemDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <InputLabel>Rate Type</InputLabel>
+              <InputLabel id="rental-item-dialog-rate-type-label">Rate Type</InputLabel>
               <Select
+                labelId="rental-item-dialog-rate-type-label"
                 value={formData.rate_type}
                 label="Rate Type"
                 onChange={(e) => handleChange("rate_type", e.target.value)}
@@ -416,8 +418,9 @@ export default function RentalItemDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <InputLabel>Rental Type</InputLabel>
+              <InputLabel id="rental-item-dialog-rental-type-label">Rental Type</InputLabel>
               <Select
+                labelId="rental-item-dialog-rental-type-label"
                 value={formData.rental_type}
                 label="Rental Type"
                 onChange={(e) => handleChange("rental_type", e.target.value)}
@@ -433,8 +436,9 @@ export default function RentalItemDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <InputLabel>Category</InputLabel>
+              <InputLabel id="rental-item-dialog-category-label">Category</InputLabel>
               <Select
+                labelId="rental-item-dialog-category-label"
                 value={formData.category_id || ""}
                 label="Category"
                 onChange={(e) => handleChange("category_id", e.target.value)}
@@ -451,8 +455,9 @@ export default function RentalItemDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <InputLabel>Unit</InputLabel>
+              <InputLabel id="rental-item-dialog-unit-label">Unit</InputLabel>
               <Select
+                labelId="rental-item-dialog-unit-label"
                 value={formData.unit}
                 label="Unit"
                 onChange={(e) => handleChange("unit", e.target.value)}

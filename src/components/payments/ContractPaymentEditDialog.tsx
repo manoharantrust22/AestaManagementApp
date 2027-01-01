@@ -186,8 +186,9 @@ export default function ContractPaymentEditDialog({
         {/* Payment Type */}
         <Box sx={{ mb: 3 }}>
           <FormControl fullWidth size="small">
-            <InputLabel>Payment Type</InputLabel>
+            <InputLabel id="contract-payment-edit-dialog-payment-type-label">Payment Type</InputLabel>
             <Select
+              labelId="contract-payment-edit-dialog-payment-type-label"
               value={paymentType}
               onChange={(e) => setPaymentType(e.target.value as ContractPaymentType)}
               label="Payment Type"
@@ -202,8 +203,9 @@ export default function ContractPaymentEditDialog({
         {/* Payment Mode */}
         <Box sx={{ mb: 3 }}>
           <FormControl fullWidth size="small">
-            <InputLabel>Payment Mode</InputLabel>
+            <InputLabel id="contract-payment-edit-dialog-payment-mode-label">Payment Mode</InputLabel>
             <Select
+              labelId="contract-payment-edit-dialog-payment-mode-label"
               value={paymentMode}
               onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
               label="Payment Mode"

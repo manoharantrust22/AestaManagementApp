@@ -199,8 +199,9 @@ export default function TaskWorkPaymentDialog({
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth>
-                <InputLabel>Mode</InputLabel>
+                <InputLabel id="task-work-payment-dialog-mode-label">Mode</InputLabel>
                 <Select
+                  labelId="task-work-payment-dialog-mode-label"
                   value={paymentMode}
                   label="Mode"
                   onChange={(e) => {

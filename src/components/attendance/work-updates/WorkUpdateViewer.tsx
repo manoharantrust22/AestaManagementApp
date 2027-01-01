@@ -125,10 +125,10 @@ export default function WorkUpdateViewer({
                 onChange={(_, value) => value && setViewMode(value)}
                 size="small"
               >
-                <ToggleButton value="compare">
+                <ToggleButton aria-label="Compare view" value="compare">
                   <CompareIcon sx={{ fontSize: 18 }} />
                 </ToggleButton>
-                <ToggleButton value="list">
+                <ToggleButton aria-label="List view" value="list">
                   <ListIcon sx={{ fontSize: 18 }} />
                 </ToggleButton>
               </ToggleButtonGroup>

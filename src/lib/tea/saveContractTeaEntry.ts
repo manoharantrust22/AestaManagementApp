@@ -152,7 +152,13 @@ export async function saveContractTeaEntry(p: SaveContractTeaEntryParams): Promi
 
   // Re-run the oldest-first settlement waterfall for the whole group.
   if (p.siteGroupId) {
-    await recalculateWaterfallForGroup(supabase, p.siteGroupId);
+    try {
+      await recalculateWaterfallForGroup(supabase, p.siteGroupId);
+    } catch (err) {
+      // The entry itself is saved. Reporting a failure here would invite a second
+      // save, which duplicates it; the next save or edit recalculates again.
+      console.error("Tea payment status was not recalculated:", err);
+    }
   }
 
   return entryId as string;

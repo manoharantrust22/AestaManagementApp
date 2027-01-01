@@ -163,8 +163,9 @@ export function TableSelector({
         </Typography>
 
         <FormControl fullWidth>
-          <InputLabel>Site</InputLabel>
+          <InputLabel id="table-selector-site-label">Site</InputLabel>
           <Select
+            labelId="table-selector-site-label"
             value={selectedSiteId || ""}
             label="Site"
             onChange={(e) => onSelectSite(e.target.value)}

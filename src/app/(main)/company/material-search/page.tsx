@@ -420,8 +420,9 @@ function VendorPriceList() {
                 />
 
                 <FormControl fullWidth size="small">
-                  <InputLabel>Category</InputLabel>
+                  <InputLabel id="material-search-category-label">Category</InputLabel>
                   <Select
+                    labelId="material-search-category-label"
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
                     label="Category"
@@ -560,8 +561,9 @@ function VendorPriceList() {
                     }}
                   >
                     <FormControl size="small" sx={{ minWidth: 120 }}>
-                      <InputLabel>Sort By</InputLabel>
+                      <InputLabel id="material-search-sort-by-label">Sort By</InputLabel>
                       <Select
+                        labelId="material-search-sort-by-label"
                         value={sortBy}
                         onChange={(e) =>
                           setSortBy(e.target.value as "price" | "rating" | "name")
@@ -575,8 +577,9 @@ function VendorPriceList() {
                     </FormControl>
 
                     <FormControl size="small" sx={{ minWidth: 120 }}>
-                      <InputLabel>Vendor Type</InputLabel>
+                      <InputLabel id="material-search-vendor-type-label">Vendor Type</InputLabel>
                       <Select
+                        labelId="material-search-vendor-type-label"
                         value={vendorTypeFilter}
                         onChange={(e) => setVendorTypeFilter(e.target.value)}
                         label="Vendor Type"

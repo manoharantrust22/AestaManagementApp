@@ -612,12 +612,12 @@ export default function WeekSettlementsDialogV3({
                 onChange={(_, value) => value && setViewMode(value)}
                 size="small"
               >
-                <ToggleButton value="card">
+                <ToggleButton aria-label="Card view" value="card">
                   <Tooltip title="Card View">
                     <CardViewIcon fontSize="small" />
                   </Tooltip>
                 </ToggleButton>
-                <ToggleButton value="table">
+                <ToggleButton aria-label="Table view" value="table">
                   <Tooltip title="Table View">
                     <TableViewIcon fontSize="small" />
                   </Tooltip>

@@ -1507,8 +1507,9 @@ export default function CompanySitesPage() {
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth>
-                    <InputLabel>Status</InputLabel>
+                    <InputLabel id="sites-status-label">Status</InputLabel>
                     <Select
+                      labelId="sites-status-label"
                       value={form.status}
                       onChange={(e) =>
                         setForm({ ...form, status: e.target.value as any })

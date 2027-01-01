@@ -287,8 +287,9 @@ export default function RentalAdvanceDialog({
           {/* Payment Mode */}
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth required>
-              <InputLabel>Payment Mode</InputLabel>
+              <InputLabel id="rental-advance-dialog-payment-mode-label">Payment Mode</InputLabel>
               <Select
+                labelId="rental-advance-dialog-payment-mode-label"
                 value={formData.payment_mode}
                 label="Payment Mode"
                 onChange={(e) =>
@@ -307,8 +308,9 @@ export default function RentalAdvanceDialog({
           {/* Payment Channel */}
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth required>
-              <InputLabel>Payment Channel</InputLabel>
+              <InputLabel id="rental-advance-dialog-payment-channel-label">Payment Channel</InputLabel>
               <Select
+                labelId="rental-advance-dialog-payment-channel-label"
                 value={formData.payment_channel}
                 label="Payment Channel"
                 onChange={(e) => handleChange("payment_channel", e.target.value)}

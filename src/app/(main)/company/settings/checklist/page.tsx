@@ -285,8 +285,9 @@ export default function ChecklistSettingsPage() {
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
             <FormControl size="small" fullWidth>
-              <InputLabel>Role</InputLabel>
+              <InputLabel id="checklist-role-label">Role</InputLabel>
               <Select
+                labelId="checklist-role-label"
                 label="Role"
                 value={form.role}
                 disabled={!!editing}
@@ -317,8 +318,9 @@ export default function ChecklistSettingsPage() {
             />
 
             <FormControl size="small" fullWidth>
-              <InputLabel>Detection</InputLabel>
+              <InputLabel id="checklist-detection-label">Detection</InputLabel>
               <Select
+                labelId="checklist-detection-label"
                 label="Detection"
                 value={form.detection_type}
                 onChange={(e) =>
@@ -337,8 +339,9 @@ export default function ChecklistSettingsPage() {
 
             {form.detection_type === "auto" && (
               <FormControl size="small" fullWidth>
-                <InputLabel>Detection source</InputLabel>
+                <InputLabel id="checklist-detection-source-label">Detection source</InputLabel>
                 <Select
+                  labelId="checklist-detection-source-label"
                   label="Detection source"
                   value={form.detection_source}
                   onChange={(e) =>
@@ -364,8 +367,9 @@ export default function ChecklistSettingsPage() {
 
             <Stack direction="row" spacing={2}>
               <FormControl size="small" fullWidth>
-                <InputLabel>Scope</InputLabel>
+                <InputLabel id="checklist-scope-label">Scope</InputLabel>
                 <Select
+                  labelId="checklist-scope-label"
                   label="Scope"
                   value={form.applies_scope}
                   onChange={(e) =>

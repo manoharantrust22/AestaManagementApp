@@ -457,8 +457,9 @@ export default function CompanyMaterialUsagePage() {
 
           {scopeMode === "group" && (
             <FormControl size="small" sx={{ minWidth: 220 }}>
-              <InputLabel>Site Group</InputLabel>
+              <InputLabel id="usage-site-group-label">Site Group</InputLabel>
               <Select
+                labelId="usage-site-group-label"
                 value={selectedGroupId}
                 label="Site Group"
                 onChange={(e) => setSelectedGroupId(e.target.value)}
@@ -474,8 +475,9 @@ export default function CompanyMaterialUsagePage() {
 
           {scopeMode === "site" && (
             <FormControl size="small" sx={{ minWidth: 220 }}>
-              <InputLabel>Site</InputLabel>
+              <InputLabel id="usage-site-label">Site</InputLabel>
               <Select
+                labelId="usage-site-label"
                 value={selectedSiteId}
                 label="Site"
                 onChange={(e) => setSelectedSiteId(e.target.value)}

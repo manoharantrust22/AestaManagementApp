@@ -191,8 +191,9 @@ export default function ContractLaborerPayDialog({
               fullWidth
             />
             <FormControl fullWidth>
-              <InputLabel>Mode</InputLabel>
+              <InputLabel id="contract-laborer-pay-dialog-mode-label">Mode</InputLabel>
               <Select
+                labelId="contract-laborer-pay-dialog-mode-label"
                 value={paymentMode}
                 label="Mode"
                 onChange={(e) => {

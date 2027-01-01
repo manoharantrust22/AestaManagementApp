@@ -1969,8 +1969,8 @@ export default function ExpensesPageV2() {
             <Grid container spacing={2}>
               <Grid size={{ xs: 6 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Module</InputLabel>
-                  <Select value={form.module} onChange={(e) => setForm({ ...form, module: e.target.value as ExpenseModule, category_id: "" })} label="Module">
+                  <InputLabel id="page-v2-module-label">Module</InputLabel>
+                  <Select labelId="page-v2-module-label" value={form.module} onChange={(e) => setForm({ ...form, module: e.target.value as ExpenseModule, category_id: "" })} label="Module">
                     <MenuItem value="material">Material</MenuItem>
                     <MenuItem value="machinery">Machinery</MenuItem>
                     <MenuItem value="general">General</MenuItem>
@@ -1979,8 +1979,8 @@ export default function ExpensesPageV2() {
               </Grid>
               <Grid size={{ xs: 6 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Category</InputLabel>
-                  <Select value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })} label="Category">
+                  <InputLabel id="page-v2-category-label">Category</InputLabel>
+                  <Select labelId="page-v2-category-label" value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })} label="Category">
                     {categories.filter((c) => c.module === form.module).map((c) => (
                       <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>
                     ))}
@@ -1999,8 +1999,8 @@ export default function ExpensesPageV2() {
             <TextField fullWidth label="Vendor" value={form.vendor_name} onChange={(e) => setForm({ ...form, vendor_name: e.target.value })} />
             <TextField fullWidth label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} multiline rows={2} />
             <FormControl fullWidth>
-              <InputLabel>Payment Mode</InputLabel>
-              <Select value={form.payment_mode} onChange={(e) => setForm({ ...form, payment_mode: e.target.value as PaymentMode })} label="Payment Mode">
+              <InputLabel id="page-v2-payment-mode-label">Payment Mode</InputLabel>
+              <Select labelId="page-v2-payment-mode-label" value={form.payment_mode} onChange={(e) => setForm({ ...form, payment_mode: e.target.value as PaymentMode })} label="Payment Mode">
                 <MenuItem value="cash">Cash</MenuItem>
                 <MenuItem value="upi">UPI</MenuItem>
                 <MenuItem value="bank_transfer">Bank Transfer</MenuItem>
@@ -2009,8 +2009,8 @@ export default function ExpensesPageV2() {
             </FormControl>
             {hasMultiplePayers && sitePayers.length > 0 && (
               <FormControl fullWidth>
-                <InputLabel>Paid By</InputLabel>
-                <Select value={form.site_payer_id} onChange={(e) => setForm({ ...form, site_payer_id: e.target.value })} label="Paid By">
+                <InputLabel id="page-v2-paid-by-label">Paid By</InputLabel>
+                <Select labelId="page-v2-paid-by-label" value={form.site_payer_id} onChange={(e) => setForm({ ...form, site_payer_id: e.target.value })} label="Paid By">
                   <MenuItem value=""><em>Not specified</em></MenuItem>
                   {sitePayers.map((p) => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
                 </Select>

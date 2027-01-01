@@ -906,8 +906,9 @@ export default function CompanyContractsPage() {
         <DialogContent>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
             <FormControl fullWidth required>
-              <InputLabel>Site</InputLabel>
+              <InputLabel id="contracts-site-label">Site</InputLabel>
               <Select
+                labelId="contracts-site-label"
                 value={form.site_id}
                 onChange={(e) => setForm({ ...form, site_id: e.target.value })}
                 label="Site"
@@ -923,8 +924,9 @@ export default function CompanyContractsPage() {
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <FormControl fullWidth required>
-                  <InputLabel>Contract Type</InputLabel>
+                  <InputLabel id="contracts-contract-type-label">Contract Type</InputLabel>
                   <Select
+                    labelId="contracts-contract-type-label"
                     value={form.contract_type}
                     onChange={(e) =>
                       setForm({
@@ -944,8 +946,9 @@ export default function CompanyContractsPage() {
               <Grid size={{ xs: 12, sm: 6 }}>
                 {form.contract_type === "mesthri" ? (
                   <FormControl fullWidth required>
-                    <InputLabel>Team</InputLabel>
+                    <InputLabel id="contracts-team-label">Team</InputLabel>
                     <Select
+                      labelId="contracts-team-label"
                       value={form.team_id}
                       onChange={(e) =>
                         setForm({ ...form, team_id: e.target.value })
@@ -1082,8 +1085,9 @@ export default function CompanyContractsPage() {
                 <Grid container spacing={2}>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <FormControl fullWidth>
-                      <InputLabel>Measurement Unit</InputLabel>
+                      <InputLabel id="contracts-measurement-unit-label">Measurement Unit</InputLabel>
                       <Select
+                        labelId="contracts-measurement-unit-label"
                         value={form.measurement_unit}
                         onChange={(e) =>
                           setForm({
@@ -1239,8 +1243,9 @@ export default function CompanyContractsPage() {
             </Grid>
 
             <FormControl fullWidth>
-              <InputLabel>Status</InputLabel>
+              <InputLabel id="contracts-status-label">Status</InputLabel>
               <Select
+                labelId="contracts-status-label"
                 value={form.status}
                 onChange={(e) =>
                   setForm({ ...form, status: e.target.value as ContractStatus })
@@ -1452,8 +1457,9 @@ export default function CompanyContractsPage() {
               )}
 
               <FormControl fullWidth>
-                <InputLabel>Payment Type</InputLabel>
+                <InputLabel id="contracts-payment-type-label">Payment Type</InputLabel>
                 <Select
+                  labelId="contracts-payment-type-label"
                   value={paymentForm.payment_type}
                   onChange={(e) =>
                     setPaymentForm({
@@ -1501,8 +1507,9 @@ export default function CompanyContractsPage() {
               />
 
               <FormControl fullWidth>
-                <InputLabel>Payment Mode</InputLabel>
+                <InputLabel id="contracts-payment-mode-label">Payment Mode</InputLabel>
                 <Select
+                  labelId="contracts-payment-mode-label"
                   value={paymentForm.payment_mode}
                   onChange={(e) =>
                     setPaymentForm({

@@ -301,17 +301,17 @@ export default function StockBatchesTab({
             onChange={(_, value) => value && setViewMode(value)}
             size="small"
           >
-            <ToggleButton value="grouped">
+            <ToggleButton aria-label="Grouped by material" value="grouped">
               <Tooltip title="Grouped by Material">
                 <GroupedViewIcon fontSize="small" />
               </Tooltip>
             </ToggleButton>
-            <ToggleButton value="card">
+            <ToggleButton aria-label="Card view" value="card">
               <Tooltip title="Card View">
                 <CardViewIcon fontSize="small" />
               </Tooltip>
             </ToggleButton>
-            <ToggleButton value="list">
+            <ToggleButton aria-label="List view" value="list">
               <Tooltip title="List View">
                 <ListViewIcon fontSize="small" />
               </Tooltip>

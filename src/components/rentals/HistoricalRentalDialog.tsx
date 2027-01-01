@@ -156,8 +156,8 @@ function PartyPaymentFields({
         </Grid>
         <Grid size={{ xs: 12, sm: 4 }}>
           <FormControl size="small" fullWidth>
-            <InputLabel>Mode</InputLabel>
-            <Select value={mode} label="Mode" onChange={(e) => onModeChange(e.target.value as PaymentMode)}>
+            <InputLabel id="historical-rental-dialog-mode-label">Mode</InputLabel>
+            <Select labelId="historical-rental-dialog-mode-label" value={mode} label="Mode" onChange={(e) => onModeChange(e.target.value as PaymentMode)}>
               {PAYMENT_MODES.map((m) => (
                 <MenuItem key={m.value} value={m.value}>{m.label}</MenuItem>
               ))}
@@ -1194,8 +1194,8 @@ export default function HistoricalRentalDialog({
                             sx={{ width: 130 }}
                           />
                           <FormControl size="small" sx={{ width: 110 }}>
-                            <InputLabel>Mode</InputLabel>
-                            <Select value={adv.payment_mode} label="Mode"
+                            <InputLabel id="historical-rental-dialog-mode-2-label">Mode</InputLabel>
+                            <Select labelId="historical-rental-dialog-mode-2-label" value={adv.payment_mode} label="Mode"
                               onChange={(e) => updateAdvance(idx, { payment_mode: e.target.value })}
                             >
                               {PAYMENT_MODES.map((m) => <MenuItem key={m.value} value={m.value}>{m.label}</MenuItem>)}

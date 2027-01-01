@@ -314,8 +314,9 @@ export default function PayLaborerDrawer({
               fullWidth
             />
             <FormControl fullWidth>
-              <InputLabel>Mode</InputLabel>
+              <InputLabel id="pay-laborer-drawer-mode-label">Mode</InputLabel>
               <Select
+                labelId="pay-laborer-drawer-mode-label"
                 value={paymentMode}
                 label="Mode"
                 onChange={(e) => {

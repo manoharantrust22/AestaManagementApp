@@ -392,8 +392,9 @@ export default function SubcontractFormDialog({ open, onClose, siteId, subcontra
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth required disabled={inHouse}>
-                    <InputLabel>Subcontract Type</InputLabel>
+                    <InputLabel id="subcontract-form-dialog-subcontract-type-label">Subcontract Type</InputLabel>
                     <Select
+                      labelId="subcontract-form-dialog-subcontract-type-label"
                       value={form.contract_type}
                       onChange={(e) => {
                         const next = e.target.value as ContractType;
@@ -449,8 +450,9 @@ export default function SubcontractFormDialog({ open, onClose, siteId, subcontra
                     />
                   ) : form.contract_type === "mesthri" ? (
                     <FormControl fullWidth required>
-                      <InputLabel>Team</InputLabel>
+                      <InputLabel id="subcontract-form-dialog-team-label">Team</InputLabel>
                       <Select
+                        labelId="subcontract-form-dialog-team-label"
                         value={teams.some((t) => t.id === form.team_id) ? form.team_id : ""}
                         onChange={(e) =>
                           setForm({
@@ -486,8 +488,9 @@ export default function SubcontractFormDialog({ open, onClose, siteId, subcontra
                 {form.contract_type === "mesthri" && (form.team_id || inHouse) && (
                   <Grid size={{ xs: 12 }}>
                     <FormControl fullWidth>
-                      <InputLabel shrink>Head Mestri (Laborer)</InputLabel>
+                      <InputLabel id="subcontract-form-dialog-head-mestri-laborer-label" shrink>Head Mestri (Laborer)</InputLabel>
                       <Select
+                        labelId="subcontract-form-dialog-head-mestri-laborer-label"
                         value={laborers.some((l) => l.id === form.laborer_id) ? form.laborer_id : ""}
                         onChange={(e) => setForm({ ...form, laborer_id: e.target.value })}
                         label="Head Mestri (Laborer)"
@@ -610,8 +613,9 @@ export default function SubcontractFormDialog({ open, onClose, siteId, subcontra
                   <Grid container spacing={2}>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <FormControl fullWidth>
-                        <InputLabel>Measurement Unit</InputLabel>
+                        <InputLabel id="subcontract-form-dialog-measurement-unit-label">Measurement Unit</InputLabel>
                         <Select
+                          labelId="subcontract-form-dialog-measurement-unit-label"
                           value={form.measurement_unit}
                           onChange={(e) =>
                             setForm({ ...form, measurement_unit: e.target.value as MeasurementUnit })
@@ -791,8 +795,9 @@ export default function SubcontractFormDialog({ open, onClose, siteId, subcontra
               </Grid>
 
               <FormControl fullWidth>
-                <InputLabel>Status</InputLabel>
+                <InputLabel id="subcontract-form-dialog-status-label">Status</InputLabel>
                 <Select
+                  labelId="subcontract-form-dialog-status-label"
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value as ContractStatus })}
                   label="Status"

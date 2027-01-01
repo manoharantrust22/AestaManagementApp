@@ -1958,8 +1958,9 @@ function AddStockDialog({
           </Alert>
 
           <FormControl fullWidth>
-            <InputLabel>Reason for Adjustment</InputLabel>
+            <InputLabel id="inventory-reason-for-adjustment-label">Reason for Adjustment</InputLabel>
             <Select
+              labelId="inventory-reason-for-adjustment-label"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               label="Reason for Adjustment"
@@ -1973,8 +1974,9 @@ function AddStockDialog({
           </FormControl>
 
           <FormControl fullWidth>
-            <InputLabel>Material</InputLabel>
+            <InputLabel id="inventory-material-label">Material</InputLabel>
             <Select
+              labelId="inventory-material-label"
               value={materialId}
               onChange={(e) => setMaterialId(e.target.value)}
               label="Material"

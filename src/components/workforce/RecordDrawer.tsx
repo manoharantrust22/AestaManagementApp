@@ -486,8 +486,8 @@ function PaymentView({
     >
       <Box sx={{ display: "flex", flexDirection: "column", gap: 1.75, py: 1 }}>
         <FormControl fullWidth size="small">
-          <InputLabel>Type</InputLabel>
-          <Select value={paymentType} label="Type" onChange={(e) => setPaymentType(e.target.value)}>
+          <InputLabel id="record-drawer-type-label">Type</InputLabel>
+          <Select labelId="record-drawer-type-label" value={paymentType} label="Type" onChange={(e) => setPaymentType(e.target.value)}>
             {PAYMENT_TYPES.map((t) => (
               <MenuItem key={t.value} value={t.value}>
                 {t.label}

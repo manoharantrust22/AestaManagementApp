@@ -281,8 +281,9 @@ export default function SettlementEditDialog({
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
           {/* Payment Mode */}
           <FormControl fullWidth size="small">
-            <InputLabel>Payment Mode</InputLabel>
+            <InputLabel id="settlement-edit-dialog-payment-mode-label">Payment Mode</InputLabel>
             <Select
+              labelId="settlement-edit-dialog-payment-mode-label"
               value={paymentMode}
               onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
               label="Payment Mode"

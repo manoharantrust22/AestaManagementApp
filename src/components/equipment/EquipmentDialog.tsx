@@ -278,8 +278,9 @@ export default function EquipmentDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth required>
-              <InputLabel>Category</InputLabel>
+              <InputLabel id="equipment-dialog-category-label">Category</InputLabel>
               <Select
+                labelId="equipment-dialog-category-label"
                 value={formData.category_id}
                 label="Category"
                 onChange={(e) => handleChange("category_id", e.target.value)}
@@ -552,8 +553,9 @@ export default function EquipmentDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <InputLabel>Location Type</InputLabel>
+              <InputLabel id="equipment-dialog-location-type-label">Location Type</InputLabel>
               <Select
+                labelId="equipment-dialog-location-type-label"
                 value={formData.current_location_type}
                 label="Location Type"
                 onChange={(e) =>
@@ -575,8 +577,9 @@ export default function EquipmentDialog({
           {formData.current_location_type === "warehouse" ? (
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth>
-                <InputLabel>Storage Area</InputLabel>
+                <InputLabel id="equipment-dialog-storage-area-label">Storage Area</InputLabel>
                 <Select
+                  labelId="equipment-dialog-storage-area-label"
                   value={formData.warehouse_location || "Storeroom"}
                   label="Storage Area"
                   onChange={(e) => handleChange("warehouse_location", e.target.value)}
@@ -647,8 +650,9 @@ export default function EquipmentDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <InputLabel>Purchase Source</InputLabel>
+              <InputLabel id="equipment-dialog-purchase-source-label">Purchase Source</InputLabel>
               <Select
+                labelId="equipment-dialog-purchase-source-label"
                 value={formData.purchase_source || "store"}
                 label="Purchase Source"
                 onChange={(e) =>
@@ -669,8 +673,9 @@ export default function EquipmentDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <InputLabel>Payment Source</InputLabel>
+              <InputLabel id="equipment-dialog-payment-source-label">Payment Source</InputLabel>
               <Select
+                labelId="equipment-dialog-payment-source-label"
                 value={formData.payment_source || ""}
                 label="Payment Source"
                 onChange={(e) => handleChange("payment_source", e.target.value)}

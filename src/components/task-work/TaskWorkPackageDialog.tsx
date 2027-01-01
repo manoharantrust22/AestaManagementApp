@@ -464,8 +464,9 @@ export default function TaskWorkPackageDialog({
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth>
-                <InputLabel>Work type</InputLabel>
+                <InputLabel id="task-work-package-dialog-work-type-label">Work type</InputLabel>
                 <Select
+                  labelId="task-work-package-dialog-work-type-label"
                   value={form.labor_category_id}
                   label="Work type"
                   onChange={(e) => set("labor_category_id", e.target.value)}
@@ -483,8 +484,9 @@ export default function TaskWorkPackageDialog({
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth>
-                <InputLabel>Status</InputLabel>
+                <InputLabel id="task-work-package-dialog-status-label">Status</InputLabel>
                 <Select
+                  labelId="task-work-package-dialog-status-label"
                   value={form.status}
                   label="Status"
                   onChange={(e) => set("status", e.target.value as TaskWorkStatus)}
@@ -635,8 +637,9 @@ export default function TaskWorkPackageDialog({
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <FormControl fullWidth>
-                    <InputLabel>Unit</InputLabel>
+                    <InputLabel id="task-work-package-dialog-unit-label">Unit</InputLabel>
                     <Select
+                      labelId="task-work-package-dialog-unit-label"
                       value={form.measurement_unit}
                       label="Unit"
                       onChange={(e) =>
@@ -805,8 +808,9 @@ export default function TaskWorkPackageDialog({
             </Paper>
           ) : (
             <FormControl fullWidth>
-              <InputLabel shrink>Part of subcontract (optional)</InputLabel>
+              <InputLabel id="task-work-package-dialog-part-of-subcontract-optional-label" shrink>Part of subcontract (optional)</InputLabel>
               <Select
+                labelId="task-work-package-dialog-part-of-subcontract-optional-label"
                 value={form.parent_subcontract_id}
                 label="Part of subcontract (optional)"
                 displayEmpty

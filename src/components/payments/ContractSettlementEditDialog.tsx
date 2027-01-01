@@ -518,8 +518,9 @@ export default function ContractSettlementEditDialog({
 
           {/* Payment Mode */}
           <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-            <InputLabel>Payment Mode</InputLabel>
+            <InputLabel id="contract-settlement-edit-dialog-payment-mode-label">Payment Mode</InputLabel>
             <Select
+              labelId="contract-settlement-edit-dialog-payment-mode-label"
               value={paymentMode}
               onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
               label="Payment Mode"

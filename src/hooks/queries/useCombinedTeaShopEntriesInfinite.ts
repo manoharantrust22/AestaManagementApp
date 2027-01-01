@@ -19,6 +19,7 @@
  * for those.
  */
 
+import { fetchInChunks } from "@/lib/utils/fetchInChunks";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { createClient } from "@/lib/supabase/client";
@@ -86,7 +87,8 @@ async function fetchWeek(
   }
   query = query.order("date", { ascending: false });
 
-  const { data: entries } = await query;
+  const { data: entries, error: entriesError } = await query;
+  if (entriesError) throw entriesError;
 
   // 3. Allocations for group entries in this page
   const groupEntryIds = (entries || [])
@@ -102,14 +104,16 @@ async function fetchWeek(
   >();
 
   if (groupEntryIds.length > 0) {
-    const { data: allocations } = await (supabase as any)
-      .from("tea_shop_entry_allocations")
-      .select(
-        "entry_id, site_id, allocated_amount, amount_paid, is_fully_paid, site:sites(id, name)"
-      )
-      .in("entry_id", groupEntryIds);
+    const allocations = await fetchInChunks<any>(groupEntryIds, (ids) =>
+      (supabase as any)
+        .from("tea_shop_entry_allocations")
+        .select(
+          "entry_id, site_id, allocated_amount, amount_paid, is_fully_paid, site:sites(id, name)"
+        )
+        .in("entry_id", ids)
+    );
 
-    (allocations || []).forEach((a: any) => {
+    allocations.forEach((a: any) => {
       if (!allocationMap.has(a.entry_id)) {
         allocationMap.set(a.entry_id, new Map());
       }

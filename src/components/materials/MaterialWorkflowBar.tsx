@@ -307,11 +307,18 @@ export default function MaterialWorkflowBar({
       >
         {currentStepConfig?.label || "Materials"}
       </Typography>
-      <Typography variant="caption" color="text.secondary">
-        {`Step ${currentMainIndex >= 0 ? currentMainIndex + 1 : "—"} of ${mainFlowSteps.length}`}
-      </Typography>
+      {currentMainIndex >= 0 && (
+        <Typography variant="caption" color="text.secondary">
+          {`Step ${currentMainIndex + 1} of ${mainFlowSteps.length}`}
+        </Typography>
+      )}
       {forceExpanded === undefined && (
-        <IconButton size="small" sx={{ p: 0.25, ml: "auto" }}>
+        <IconButton
+          aria-label={isExpanded ? "Hide steps" : "Show steps"}
+          aria-expanded={isExpanded}
+          size="small"
+          sx={{ p: 0.25, ml: "auto" }}
+        >
           {isExpanded ? (
             <ExpandLess sx={{ fontSize: 18 }} />
           ) : (

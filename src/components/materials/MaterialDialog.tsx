@@ -859,8 +859,9 @@ export default function MaterialDialog({
               }}
             >
               <FormControl size="small" required>
-                <InputLabel>Primary unit</InputLabel>
+                <InputLabel id="material-dialog-primary-unit-label">Primary unit</InputLabel>
                 <Select
+                  labelId="material-dialog-primary-unit-label"
                   value={formData.unit}
                   onChange={(e) => handleChange("unit", e.target.value as MaterialUnit)}
                   label="Primary unit"
@@ -1079,8 +1080,9 @@ export default function MaterialDialog({
                       InputProps={{ inputProps: { min: 0, step: 0.1 } }}
                     />
                     <FormControl size="small">
-                      <InputLabel>Length unit</InputLabel>
+                      <InputLabel id="material-dialog-length-unit-label">Length unit</InputLabel>
                       <Select
+                        labelId="material-dialog-length-unit-label"
                         value={formData.length_unit || "ft"}
                         onChange={(e) => handleChange("length_unit", e.target.value)}
                         label="Length unit"
@@ -1091,8 +1093,9 @@ export default function MaterialDialog({
                       </Select>
                     </FormControl>
                     <FormControl size="small">
-                      <InputLabel>Weight unit</InputLabel>
+                      <InputLabel id="material-dialog-weight-unit-label">Weight unit</InputLabel>
                       <Select
+                        labelId="material-dialog-weight-unit-label"
                         value={formData.weight_unit || "kg"}
                         onChange={(e) => handleChange("weight_unit", e.target.value)}
                         label="Weight unit"

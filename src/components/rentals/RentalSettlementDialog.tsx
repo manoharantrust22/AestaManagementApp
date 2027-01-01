@@ -437,8 +437,9 @@ export default function RentalSettlementDialog({
           {/* Payment Mode */}
           <Grid size={12}>
             <FormControl fullWidth required>
-              <InputLabel>Payment Mode</InputLabel>
+              <InputLabel id="rental-settlement-dialog-payment-mode-label">Payment Mode</InputLabel>
               <Select
+                labelId="rental-settlement-dialog-payment-mode-label"
                 value={formData.payment_mode}
                 label="Payment Mode"
                 onChange={(e) =>
@@ -457,8 +458,9 @@ export default function RentalSettlementDialog({
           {/* Link to Subcontract */}
           <Grid size={12}>
             <FormControl fullWidth>
-              <InputLabel>Link to Subcontract (Optional)</InputLabel>
+              <InputLabel id="rental-settlement-dialog-link-to-subcontract-optional-label">Link to Subcontract (Optional)</InputLabel>
               <Select
+                labelId="rental-settlement-dialog-link-to-subcontract-optional-label"
                 value={formData.subcontract_id}
                 label="Link to Subcontract (Optional)"
                 onChange={(e) => handleChange("subcontract_id", e.target.value)}

@@ -458,12 +458,12 @@ export default function MiscExpenseDialog({
 
         {/* Category */}
         <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-          <InputLabel>Category</InputLabel>
+          <InputLabel id="misc-expense-dialog-category-label">Category</InputLabel>
           <Select
+            labelId="misc-expense-dialog-category-label"
             value={categoryId}
             onChange={(e) => {
               setCategoryId(e.target.value);
-              setVendorName("");
             }}
             label="Category"
           >
@@ -564,8 +564,9 @@ export default function MiscExpenseDialog({
               {payerType === "site_engineer" && (
                 <Box sx={{ mt: 2, pl: 3 }}>
                   <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-                    <InputLabel>Select Engineer</InputLabel>
+                    <InputLabel id="misc-expense-dialog-select-engineer-label">Select Engineer</InputLabel>
                     <Select
+                      labelId="misc-expense-dialog-select-engineer-label"
                       value={selectedEngineerId}
                       onChange={(e) => {
                         setSelectedEngineerId(e.target.value);
@@ -646,8 +647,9 @@ export default function MiscExpenseDialog({
 
         {/* Payment Mode */}
         <FormControl fullWidth size="small" sx={{ mb: 3 }}>
-          <InputLabel>Payment Mode</InputLabel>
+          <InputLabel id="misc-expense-dialog-payment-mode-label">Payment Mode</InputLabel>
           <Select
+            labelId="misc-expense-dialog-payment-mode-label"
             value={paymentMode}
             onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
             label="Payment Mode"
@@ -684,8 +686,9 @@ export default function MiscExpenseDialog({
 
         {/* Link to Contract (Optional) — parent contracts first, floors indented under them */}
         <FormControl fullWidth size="small" sx={{ mb: 3 }}>
-          <InputLabel>Link to Contract (Optional)</InputLabel>
+          <InputLabel id="misc-expense-dialog-link-to-contract-optional-label">Link to Contract (Optional)</InputLabel>
           <Select
+            labelId="misc-expense-dialog-link-to-contract-optional-label"
             value={subcontractId}
             onChange={(e) => setSubcontractId(e.target.value)}
             label="Link to Contract (Optional)"

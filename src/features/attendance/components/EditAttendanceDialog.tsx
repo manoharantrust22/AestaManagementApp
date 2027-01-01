@@ -92,8 +92,9 @@ function EditAttendanceDialogComponent({
             </Alert>
 
             <FormControl fullWidth size="small">
-              <InputLabel>W/D Units</InputLabel>
+              <InputLabel id="edit-attendance-dialog-w-d-units-label">W/D Units</InputLabel>
               <Select
+                labelId="edit-attendance-dialog-w-d-units-label"
                 value={editForm.work_days}
                 onChange={(e) =>
                   setEditForm({

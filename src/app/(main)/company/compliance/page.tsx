@@ -138,8 +138,8 @@ export default function CompanyCompliancePage() {
               inputProps={{ max: today }}
             />
             <FormControl size="small" sx={{ minWidth: 160 }}>
-              <InputLabel>Site</InputLabel>
-              <Select label="Site" value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)}>
+              <InputLabel id="compliance-site-label">Site</InputLabel>
+              <Select labelId="compliance-site-label" label="Site" value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)}>
                 <MenuItem value="all">All sites</MenuItem>
                 {siteOptions.map((s) => (
                   <MenuItem key={s.id} value={s.id}>
@@ -149,8 +149,8 @@ export default function CompanyCompliancePage() {
               </Select>
             </FormControl>
             <FormControl size="small" sx={{ minWidth: 150 }}>
-              <InputLabel>Role</InputLabel>
-              <Select label="Role" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+              <InputLabel id="compliance-role-label">Role</InputLabel>
+              <Select labelId="compliance-role-label" label="Role" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
                 <MenuItem value="all">All roles</MenuItem>
                 <MenuItem value="site_engineer">Site engineers</MenuItem>
                 <MenuItem value="office">Office</MenuItem>

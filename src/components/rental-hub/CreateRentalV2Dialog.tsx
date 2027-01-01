@@ -696,8 +696,9 @@ export default function CreateRentalV2Dialog({
                       />
                     ) : (
                       <FormControl size="small" fullWidth required>
-                        <InputLabel>Catalog item</InputLabel>
+                        <InputLabel id="create-rental-v2-dialog-catalog-item-label">Catalog item</InputLabel>
                         <Select
+                          labelId="create-rental-v2-dialog-catalog-item-label"
                           label="Catalog item"
                           value={row.rentalItemId}
                           onChange={(e) =>
@@ -930,8 +931,9 @@ export default function CreateRentalV2Dialog({
                       <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>Company</Typography>
                     </Box>
                     <FormControl size="small" fullWidth sx={{ flex: 1 }}>
-                      <InputLabel>Payment mode</InputLabel>
+                      <InputLabel id="create-rental-v2-dialog-payment-mode-label">Payment mode</InputLabel>
                       <Select
+                        labelId="create-rental-v2-dialog-payment-mode-label"
                         label="Payment mode"
                         value={paymentMode}
                         onChange={(e) => setPaymentMode(e.target.value)}

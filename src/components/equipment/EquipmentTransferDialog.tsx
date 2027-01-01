@@ -170,8 +170,9 @@ export default function EquipmentTransferDialog({
           {/* Current Condition */}
           <Grid size={12}>
             <FormControl fullWidth>
-              <InputLabel>Condition at Handover</InputLabel>
+              <InputLabel id="equipment-transfer-dialog-condition-at-handover-label">Condition at Handover</InputLabel>
               <Select
+                labelId="equipment-transfer-dialog-condition-at-handover-label"
                 value={formData.condition_at_handover || ""}
                 label="Condition at Handover"
                 onChange={(e) =>
@@ -201,8 +202,9 @@ export default function EquipmentTransferDialog({
 
           <Grid size={12}>
             <FormControl fullWidth>
-              <InputLabel>Destination Type</InputLabel>
+              <InputLabel id="equipment-transfer-dialog-destination-type-label">Destination Type</InputLabel>
               <Select
+                labelId="equipment-transfer-dialog-destination-type-label"
                 value={formData.to_location_type}
                 label="Destination Type"
                 onChange={(e) =>
@@ -239,8 +241,9 @@ export default function EquipmentTransferDialog({
           ) : (
             <Grid size={12}>
               <FormControl fullWidth>
-                <InputLabel>Storage Area</InputLabel>
+                <InputLabel id="equipment-transfer-dialog-storage-area-label">Storage Area</InputLabel>
                 <Select
+                  labelId="equipment-transfer-dialog-storage-area-label"
                   value={formData.to_warehouse_location || "Storeroom"}
                   label="Storage Area"
                   onChange={(e) =>

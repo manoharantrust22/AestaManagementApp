@@ -356,8 +356,9 @@ export default function VendorInventoryDialog({
               {brands.length > 0 && (
                 <Grid size={12}>
                   <FormControl fullWidth>
-                    <InputLabel>Brand (Optional)</InputLabel>
+                    <InputLabel id="vendor-inventory-dialog-brand-optional-label">Brand (Optional)</InputLabel>
                     <Select
+                      labelId="vendor-inventory-dialog-brand-optional-label"
                       value={formData.brand_id || ""}
                       onChange={(e) => handleChange("brand_id", e.target.value || undefined)}
                       label="Brand (Optional)"

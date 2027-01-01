@@ -304,8 +304,9 @@ export default function RentalStoreInventoryTab({
           <Box display="flex" flexDirection="column" gap={2}>
             {/* Item Selection */}
             <FormControl fullWidth required disabled={!!editingItem}>
-              <InputLabel>Rental Item</InputLabel>
+              <InputLabel id="rental-store-inventory-tab-rental-item-label">Rental Item</InputLabel>
               <Select
+                labelId="rental-store-inventory-tab-rental-item-label"
                 value={formData.rental_item_id}
                 label="Rental Item"
                 onChange={(e) =>

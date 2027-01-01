@@ -88,8 +88,9 @@ export default function EquipmentFilterBar({
 
         {/* Category */}
         <FormControl size="small" sx={{ minWidth: 150 }}>
-          <InputLabel>Category</InputLabel>
+          <InputLabel id="equipment-filter-bar-category-label">Category</InputLabel>
           <Select
+            labelId="equipment-filter-bar-category-label"
             value={filters.category_id || ""}
             label="Category"
             onChange={(e) => handleChange("category_id", e.target.value || undefined)}
@@ -107,8 +108,9 @@ export default function EquipmentFilterBar({
 
         {/* Status */}
         <FormControl size="small" sx={{ minWidth: 130 }}>
-          <InputLabel>Status</InputLabel>
+          <InputLabel id="equipment-filter-bar-status-label">Status</InputLabel>
           <Select
+            labelId="equipment-filter-bar-status-label"
             value={filters.status || "all"}
             label="Status"
             onChange={(e) =>
@@ -126,8 +128,9 @@ export default function EquipmentFilterBar({
 
         {/* Location Type */}
         <FormControl size="small" sx={{ minWidth: 130 }}>
-          <InputLabel>Location</InputLabel>
+          <InputLabel id="equipment-filter-bar-location-label">Location</InputLabel>
           <Select
+            labelId="equipment-filter-bar-location-label"
             value={filters.location_type || "all"}
             label="Location"
             onChange={(e) =>
@@ -149,8 +152,9 @@ export default function EquipmentFilterBar({
         {/* Site (when at site) */}
         {showSiteFilter && filters.location_type === "site" && (
           <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>Site</InputLabel>
+            <InputLabel id="equipment-filter-bar-site-label">Site</InputLabel>
             <Select
+              labelId="equipment-filter-bar-site-label"
               value={filters.site_id || ""}
               label="Site"
               onChange={(e) => handleChange("site_id", e.target.value || undefined)}

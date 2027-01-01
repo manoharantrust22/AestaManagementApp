@@ -169,10 +169,10 @@ export default function SettlementsFilterBar({
             onChange={(_, v) => v && onViewChange(v)}
             size="small"
           >
-            <ToggleButton value="cards">
+            <ToggleButton aria-label="Card view" value="cards">
               <CardsIcon fontSize="small" />
             </ToggleButton>
-            <ToggleButton value="table">
+            <ToggleButton aria-label="Table view" value="table">
               <TableIcon fontSize="small" />
             </ToggleButton>
           </ToggleButtonGroup>
@@ -307,12 +307,12 @@ export default function SettlementsFilterBar({
             size="small"
           >
             <Tooltip title="Cards view">
-              <ToggleButton value="cards">
+              <ToggleButton aria-label="Card view" value="cards">
                 <CardsIcon fontSize="small" />
               </ToggleButton>
             </Tooltip>
             <Tooltip title="Table view">
-              <ToggleButton value="table">
+              <ToggleButton aria-label="Table view" value="table">
                 <TableIcon fontSize="small" />
               </ToggleButton>
             </Tooltip>

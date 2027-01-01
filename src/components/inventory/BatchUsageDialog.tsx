@@ -128,8 +128,9 @@ export default function BatchUsageDialog({
 
           {/* Site Selection */}
           <FormControl fullWidth>
-            <InputLabel>Site that used the material</InputLabel>
+            <InputLabel id="batch-usage-dialog-site-that-used-the-material-label">Site that used the material</InputLabel>
             <Select
+              labelId="batch-usage-dialog-site-that-used-the-material-label"
               value={selectedSiteId}
               onChange={(e) => setSelectedSiteId(e.target.value)}
               label="Site that used the material"

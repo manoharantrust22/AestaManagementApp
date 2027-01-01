@@ -1364,8 +1364,9 @@ function ExpensesPageV1() {
             <Grid container spacing={2}>
               <Grid size={{ xs: 6 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Module</InputLabel>
+                  <InputLabel id="expenses-module-label">Module</InputLabel>
                   <Select
+                    labelId="expenses-module-label"
                     value={form.module}
                     onChange={(e) =>
                       setForm({
@@ -1385,8 +1386,9 @@ function ExpensesPageV1() {
               </Grid>
               <Grid size={{ xs: 6 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Category</InputLabel>
+                  <InputLabel id="expenses-category-label">Category</InputLabel>
                   <Select
+                    labelId="expenses-category-label"
                     value={form.category_id}
                     onChange={(e) =>
                       setForm({ ...form, category_id: e.target.value })
@@ -1447,8 +1449,9 @@ function ExpensesPageV1() {
               rows={2}
             />
             <FormControl fullWidth>
-              <InputLabel>Payment Mode</InputLabel>
+              <InputLabel id="expenses-payment-mode-label">Payment Mode</InputLabel>
               <Select
+                labelId="expenses-payment-mode-label"
                 value={form.payment_mode}
                 onChange={(e) =>
                   setForm({
@@ -1466,8 +1469,9 @@ function ExpensesPageV1() {
             </FormControl>
             {hasMultiplePayers && sitePayers.length > 0 && (
               <FormControl fullWidth>
-                <InputLabel>Paid By</InputLabel>
+                <InputLabel id="expenses-paid-by-label">Paid By</InputLabel>
                 <Select
+                  labelId="expenses-paid-by-label"
                   value={form.site_payer_id}
                   onChange={(e) =>
                     setForm({ ...form, site_payer_id: e.target.value })

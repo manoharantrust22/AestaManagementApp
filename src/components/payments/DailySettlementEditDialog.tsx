@@ -309,8 +309,9 @@ export default function DailySettlementEditDialog({
 
           {/* Payment Mode */}
           <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-            <InputLabel>Payment Mode</InputLabel>
+            <InputLabel id="daily-settlement-edit-dialog-payment-mode-label">Payment Mode</InputLabel>
             <Select
+              labelId="daily-settlement-edit-dialog-payment-mode-label"
               value={paymentMode}
               onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
               label="Payment Mode"
@@ -324,8 +325,9 @@ export default function DailySettlementEditDialog({
 
           {/* Payment Channel */}
           <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-            <InputLabel>Payment Channel</InputLabel>
+            <InputLabel id="daily-settlement-edit-dialog-payment-channel-label">Payment Channel</InputLabel>
             <Select
+              labelId="daily-settlement-edit-dialog-payment-channel-label"
               value={paymentChannel}
               onChange={(e) => setPaymentChannel(e.target.value)}
               label="Payment Channel"

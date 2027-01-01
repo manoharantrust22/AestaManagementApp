@@ -169,8 +169,9 @@ export default function MaintenanceDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth required>
-              <InputLabel>Maintenance Type</InputLabel>
+              <InputLabel id="maintenance-dialog-maintenance-type-label">Maintenance Type</InputLabel>
               <Select
+                labelId="maintenance-dialog-maintenance-type-label"
                 value={formData.maintenance_type}
                 label="Maintenance Type"
                 onChange={(e) =>
@@ -192,8 +193,9 @@ export default function MaintenanceDialog({
           {/* Condition Before/After */}
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <InputLabel>Condition Before</InputLabel>
+              <InputLabel id="maintenance-dialog-condition-before-label">Condition Before</InputLabel>
               <Select
+                labelId="maintenance-dialog-condition-before-label"
                 value={formData.condition_before || ""}
                 label="Condition Before"
                 onChange={(e) =>
@@ -216,8 +218,9 @@ export default function MaintenanceDialog({
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <InputLabel>Condition After</InputLabel>
+              <InputLabel id="maintenance-dialog-condition-after-label">Condition After</InputLabel>
               <Select
+                labelId="maintenance-dialog-condition-after-label"
                 value={formData.condition_after || ""}
                 label="Condition After"
                 onChange={(e) =>

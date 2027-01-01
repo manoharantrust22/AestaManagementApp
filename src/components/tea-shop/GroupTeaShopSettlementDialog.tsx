@@ -502,8 +502,9 @@ export default function GroupTeaShopSettlementDialog({
           {payerType === "site_engineer" && (
             <>
               <FormControl fullWidth size="small">
-                <InputLabel>Select Engineer</InputLabel>
+                <InputLabel id="group-tea-shop-settlement-dialog-select-engineer-label">Select Engineer</InputLabel>
                 <Select
+                  labelId="group-tea-shop-settlement-dialog-select-engineer-label"
                   value={selectedEngineerId}
                   onChange={(e) => setSelectedEngineerId(e.target.value)}
                   label="Select Engineer"
@@ -557,8 +558,9 @@ export default function GroupTeaShopSettlementDialog({
 
           {/* Payment Mode */}
           <FormControl fullWidth size="small">
-            <InputLabel>Payment Mode</InputLabel>
+            <InputLabel id="group-tea-shop-settlement-dialog-payment-mode-label">Payment Mode</InputLabel>
             <Select
+              labelId="group-tea-shop-settlement-dialog-payment-mode-label"
               value={paymentMode}
               onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
               label="Payment Mode"
@@ -591,8 +593,9 @@ export default function GroupTeaShopSettlementDialog({
 
           {/* Link to Subcontract (Optional) */}
           <FormControl fullWidth size="small">
-            <InputLabel>Link to Subcontract (Optional)</InputLabel>
+            <InputLabel id="group-tea-shop-settlement-dialog-link-to-subcontract-optional-label">Link to Subcontract (Optional)</InputLabel>
             <Select
+              labelId="group-tea-shop-settlement-dialog-link-to-subcontract-optional-label"
               value={selectedSubcontractId}
               onChange={(e) => setSelectedSubcontractId(e.target.value)}
               label="Link to Subcontract (Optional)"

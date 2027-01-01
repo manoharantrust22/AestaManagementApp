@@ -128,8 +128,9 @@ export default function StoreCatalogGrid({
         />
 
         <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel>Sort by</InputLabel>
+          <InputLabel id="store-catalog-grid-sort-by-label">Sort by</InputLabel>
           <Select
+            labelId="store-catalog-grid-sort-by-label"
             value={sortBy}
             label="Sort by"
             onChange={(e) => setSortBy(e.target.value as SortOption)}

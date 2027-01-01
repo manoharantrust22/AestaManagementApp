@@ -588,8 +588,9 @@ export default function MaterialSettlementDialog({
             </Alert>
             {groupMembership?.isInGroup && groupMembership.allSites && groupMembership.allSites.length > 1 && (
               <FormControl fullWidth sx={{ mb: 2 }}>
-                <InputLabel>Paying site</InputLabel>
+                <InputLabel id="material-settlement-dialog-paying-site-label">Paying site</InputLabel>
                 <Select
+                  labelId="material-settlement-dialog-paying-site-label"
                   value={payingSiteId}
                   onChange={(e) => setPayingSiteId(e.target.value)}
                   label="Paying site"

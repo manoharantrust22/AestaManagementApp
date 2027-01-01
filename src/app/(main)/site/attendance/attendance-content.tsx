@@ -6929,8 +6929,9 @@ export default function AttendanceContent({ initialData }: AttendanceContentProp
               </Alert>
 
               <FormControl fullWidth size="small">
-                <InputLabel>W/D Units</InputLabel>
+                <InputLabel id="attendance-content-w-d-units-label">W/D Units</InputLabel>
                 <Select
+                  labelId="attendance-content-w-d-units-label"
                   value={editForm.work_days}
                   onChange={(e) =>
                     setEditForm({
@@ -7066,8 +7067,9 @@ export default function AttendanceContent({ initialData }: AttendanceContentProp
               />
 
               <FormControl fullWidth size="small">
-                <InputLabel>W/D Units</InputLabel>
+                <InputLabel id="attendance-content-w-d-units-2-label">W/D Units</InputLabel>
                 <Select
+                  labelId="attendance-content-w-d-units-2-label"
                   value={marketLaborerEditForm.day_units}
                   onChange={(e) =>
                     setMarketLaborerEditForm({

@@ -623,8 +623,9 @@ export default function BulkUsageEntryDialog({
           )}
 
           <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>Category</InputLabel>
+            <InputLabel id="bulk-usage-entry-dialog-category-label">Category</InputLabel>
             <Select
+              labelId="bulk-usage-entry-dialog-category-label"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               label="Category"

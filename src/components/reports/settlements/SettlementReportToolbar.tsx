@@ -89,8 +89,9 @@ export default function SettlementReportToolbar(props: SettlementReportToolbarPr
       sx={{ p: 2, mb: 2, borderRadius: 2, bgcolor: "background.paper", border: 1, borderColor: "divider", flexWrap: "wrap" }}
     >
       <FormControl size="small" sx={{ minWidth: 240 }}>
-        <InputLabel>Scope</InputLabel>
+        <InputLabel id="settlement-report-toolbar-scope-label">Scope</InputLabel>
         <Select
+          labelId="settlement-report-toolbar-scope-label"
           label="Scope"
           value={scopeValue}
           onChange={(e) => handleScopeChange(e.target.value)}
@@ -127,8 +128,9 @@ export default function SettlementReportToolbar(props: SettlementReportToolbarPr
       </FormControl>
 
       <FormControl size="small" sx={{ minWidth: 160 }}>
-        <InputLabel>Trade</InputLabel>
+        <InputLabel id="settlement-report-toolbar-trade-label">Trade</InputLabel>
         <Select
+          labelId="settlement-report-toolbar-trade-label"
           label="Trade"
           value={categoryId ?? ""}
           onChange={(e) => onCategoryChange(e.target.value || null)}

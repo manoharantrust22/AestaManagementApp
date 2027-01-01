@@ -544,8 +544,9 @@ export default function TeamsPage() {
               required
             />
             <FormControl fullWidth>
-              <InputLabel>Work Category</InputLabel>
+              <InputLabel id="teams-work-category-label">Work Category</InputLabel>
               <Select
+                labelId="teams-work-category-label"
                 value={form.category_id}
                 onChange={(e) =>
                   setForm({ ...form, category_id: e.target.value })
@@ -660,8 +661,9 @@ export default function TeamsPage() {
               }
             />
             <FormControl fullWidth>
-              <InputLabel>Status</InputLabel>
+              <InputLabel id="teams-status-label">Status</InputLabel>
               <Select
+                labelId="teams-status-label"
                 value={form.status}
                 onChange={(e) =>
                   setForm({ ...form, status: e.target.value as any })
@@ -764,8 +766,9 @@ export default function TeamsPage() {
               </Typography>
               {availableLaborers.length > 0 ? (
                 <FormControl fullWidth size="small">
-                  <InputLabel>Select Contract Laborer</InputLabel>
+                  <InputLabel id="teams-select-contract-laborer-label">Select Contract Laborer</InputLabel>
                   <Select
+                    labelId="teams-select-contract-laborer-label"
                     label="Select Contract Laborer"
                     onChange={(e) => handleAddMember(e.target.value as string)}
                     value=""

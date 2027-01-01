@@ -174,8 +174,9 @@ export function MidLaborerPickerDialog({
           />
           <Stack direction="row" spacing={1}>
             <FormControl size="small" sx={{ flex: 1 }}>
-              <InputLabel>Category</InputLabel>
+              <InputLabel id="mid-laborer-picker-dialog-category-label">Category</InputLabel>
               <Select
+                labelId="mid-laborer-picker-dialog-category-label"
                 label="Category"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
@@ -189,8 +190,9 @@ export function MidLaborerPickerDialog({
               </Select>
             </FormControl>
             <FormControl size="small" sx={{ flex: 1 }}>
-              <InputLabel>Team</InputLabel>
+              <InputLabel id="mid-laborer-picker-dialog-team-label">Team</InputLabel>
               <Select
+                labelId="mid-laborer-picker-dialog-team-label"
                 label="Team"
                 value={teamFilter}
                 onChange={(e) => setTeamFilter(e.target.value)}

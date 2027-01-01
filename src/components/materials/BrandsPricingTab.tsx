@@ -321,12 +321,12 @@ export default function BrandsPricingTab({ material }: BrandsPricingTabProps) {
             onChange={(_, newMode) => newMode && setViewMode(newMode)}
             size="small"
           >
-            <ToggleButton value="list">
+            <ToggleButton aria-label="Grouped by brand" value="list">
               <Tooltip title="Grouped by Brand">
                 <ListIcon fontSize="small" />
               </Tooltip>
             </ToggleButton>
-            <ToggleButton value="compare">
+            <ToggleButton aria-label="Price comparison" value="compare">
               <Tooltip title="Price Comparison Matrix">
               <CompareIcon fontSize="small" />
             </Tooltip>

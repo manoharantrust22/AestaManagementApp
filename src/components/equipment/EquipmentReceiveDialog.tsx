@@ -156,8 +156,9 @@ export default function EquipmentReceiveDialog({
 
           {/* Condition at Receipt */}
           <FormControl fullWidth>
-            <InputLabel>Condition at Receipt *</InputLabel>
+            <InputLabel id="equipment-receive-dialog-condition-at-receipt-label">Condition at Receipt *</InputLabel>
             <Select
+              labelId="equipment-receive-dialog-condition-at-receipt-label"
               value={formData.condition_at_receipt}
               label="Condition at Receipt *"
               onChange={(e) =>

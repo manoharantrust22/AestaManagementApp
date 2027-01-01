@@ -203,8 +203,9 @@ export default function PreferencesTab({ onSuccess, onError }: PreferencesTabPro
 
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
           <FormControl fullWidth>
-            <InputLabel>Timezone</InputLabel>
+            <InputLabel id="preferences-tab-timezone-label">Timezone</InputLabel>
             <Select
+              labelId="preferences-tab-timezone-label"
               value={preferences.timezone}
               label="Timezone"
               onChange={(e) =>
@@ -226,8 +227,9 @@ export default function PreferencesTab({ onSuccess, onError }: PreferencesTabPro
           </FormControl>
 
           <FormControl fullWidth>
-            <InputLabel>Date Format</InputLabel>
+            <InputLabel id="preferences-tab-date-format-label">Date Format</InputLabel>
             <Select
+              labelId="preferences-tab-date-format-label"
               value={preferences.date_format}
               label="Date Format"
               onChange={(e) =>

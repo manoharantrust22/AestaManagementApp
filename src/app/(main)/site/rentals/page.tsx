@@ -407,8 +407,9 @@ export default function SiteRentalsPage() {
           {currentTab === "all" && (
             <Box p={2} display="flex" gap={2} alignItems="center" borderBottom="1px solid" borderColor="divider">
               <FormControl size="small" sx={{ minWidth: 150 }}>
-                <InputLabel>Status</InputLabel>
+                <InputLabel id="rentals-status-label">Status</InputLabel>
                 <Select
+                  labelId="rentals-status-label"
                   value={statusFilter}
                   label="Status"
                   onChange={(e) => setStatusFilter(e.target.value as RentalOrderStatus | "all")}

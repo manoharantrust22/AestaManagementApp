@@ -1292,6 +1292,7 @@ export default function MainLayout({
         <Toolbar sx={{ px: { xs: 1, sm: 2 }, minHeight: { xs: 56, sm: 64 } }}>
           {/* Menu Toggle - Mobile only */}
           <IconButton
+            aria-label="Open menu"
             color="inherit"
             edge="start"
             onClick={handleDrawerToggle}
@@ -1589,6 +1590,7 @@ export default function MainLayout({
         {/* Toggle Button - Desktop only */}
         {!isMobile && (
           <IconButton
+            aria-label="Show or hide menu"
             onClick={handleDrawerToggle}
             size="small"
             sx={{

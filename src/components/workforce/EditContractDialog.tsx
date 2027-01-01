@@ -212,8 +212,9 @@ export default function EditContractDialog({ open, onClose, siteId, task, onSave
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <FormControl fullWidth disabled={ended}>
-                  <InputLabel>Status</InputLabel>
+                  <InputLabel id="edit-contract-dialog-status-label">Status</InputLabel>
                   <Select
+                    labelId="edit-contract-dialog-status-label"
                     value={status}
                     label="Status"
                     onChange={(e) => setStatus(e.target.value as ContractStatus)}

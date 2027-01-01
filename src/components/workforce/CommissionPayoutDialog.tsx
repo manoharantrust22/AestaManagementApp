@@ -182,8 +182,9 @@ export default function CommissionPayoutDialog({
               fullWidth
             />
             <FormControl fullWidth>
-              <InputLabel>Mode</InputLabel>
+              <InputLabel id="commission-payout-dialog-mode-label">Mode</InputLabel>
               <Select
+                labelId="commission-payout-dialog-mode-label"
                 value={paymentMode}
                 label="Mode"
                 onChange={(e) => {

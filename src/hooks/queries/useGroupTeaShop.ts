@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchInChunks } from "@/lib/utils/fetchInChunks";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient, ensureFreshSession } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/cache/keys";
@@ -402,11 +403,12 @@ export async function recalculateWaterfallForGroup(
   }
 
   // 1a. Get total from GROUP settlements
-  const { data: groupSettlements } = await (supabase as any)
+  const { data: groupSettlements, error: groupSettlementsError } = await (supabase as any)
     .from("tea_shop_group_settlements")
     .select("amount_paid")
     .eq("site_group_id", siteGroupId)
     .eq("is_cancelled", false);
+  if (groupSettlementsError) throw groupSettlementsError;
 
   const groupPaid = (groupSettlements || []).reduce(
     (sum: number, s: { amount_paid: number }) => sum + (s.amount_paid || 0),
@@ -414,10 +416,11 @@ export async function recalculateWaterfallForGroup(
   );
 
   // 1b. Get sites in this group to fetch individual settlements
-  const { data: sites } = await (supabase as any)
+  const { data: sites, error: sitesError } = await (supabase as any)
     .from("sites")
     .select("id")
     .eq("site_group_id", siteGroupId);
+  if (sitesError) throw sitesError;
 
   const siteIds = (sites || []).map((s: { id: string }) => s.id);
 
@@ -425,19 +428,21 @@ export async function recalculateWaterfallForGroup(
   let individualPaid = 0;
   if (siteIds.length > 0) {
     // Get tea shop accounts for these sites
-    const { data: shopAccounts } = await (supabase as any)
+    const { data: shopAccounts, error: shopAccountsError } = await (supabase as any)
       .from("tea_shop_accounts")
       .select("id")
       .in("site_id", siteIds);
+    if (shopAccountsError) throw shopAccountsError;
 
     const shopIds = (shopAccounts || []).map((s: { id: string }) => s.id);
 
     if (shopIds.length > 0) {
-      const { data: individualSettlements } = await (supabase as any)
+      const { data: individualSettlements, error: individualSettlementsError } = await (supabase as any)
         .from("tea_shop_settlements")
         .select("amount_paid")
         .in("tea_shop_id", shopIds)
         .eq("is_cancelled", false);
+      if (individualSettlementsError) throw individualSettlementsError;
 
       individualPaid = (individualSettlements || []).reduce(
         (sum: number, s: { amount_paid: number }) => sum + (s.amount_paid || 0),
@@ -465,19 +470,19 @@ export async function recalculateWaterfallForGroup(
 
   console.log("[Waterfall] Entries found:", allEntries?.length, "Error:", entriesError?.message);
 
-  if (entriesError || !allEntries || allEntries.length === 0) {
-    console.error("Error fetching entries:", entriesError);
-    return;
-  }
+  if (entriesError) throw entriesError;
+  if (!allEntries || allEntries.length === 0) return;
 
   console.log("[Waterfall] Entries found:", allEntries.length);
 
   // OPTIMIZED: Fetch all allocations upfront in ONE query
   const entryIds = allEntries.map((e: any) => e.id);
-  const { data: allAllocations } = await (supabase as any)
-    .from("tea_shop_entry_allocations")
-    .select("id, entry_id, allocated_amount")
-    .in("entry_id", entryIds);
+  const allAllocations = await fetchInChunks<any>(entryIds, (ids) =>
+    (supabase as any)
+      .from("tea_shop_entry_allocations")
+      .select("id, entry_id, allocated_amount")
+      .in("entry_id", ids)
+  );
 
   // Group allocations by entry_id for quick lookup
   const allocsByEntry = new Map<string, any[]>();
@@ -521,23 +526,27 @@ export async function recalculateWaterfallForGroup(
   // Update entries in parallel batches
   for (let i = 0; i < entryUpdates.length; i += BATCH_SIZE) {
     const batch = entryUpdates.slice(i, i + BATCH_SIZE);
-    await Promise.all(batch.map(upd =>
+    const results = await Promise.all(batch.map(upd =>
       (supabase as any)
         .from("tea_shop_entries")
         .update({ amount_paid: upd.amount_paid, is_fully_paid: upd.is_fully_paid })
         .eq("id", upd.id)
     ));
+    const failed = results.find((r: any) => r.error);
+    if (failed) throw failed.error;
   }
 
   // Update allocations in parallel batches
   for (let i = 0; i < allocUpdates.length; i += BATCH_SIZE) {
     const batch = allocUpdates.slice(i, i + BATCH_SIZE);
-    await Promise.all(batch.map(upd =>
+    const results = await Promise.all(batch.map(upd =>
       (supabase as any)
         .from("tea_shop_entry_allocations")
         .update({ amount_paid: upd.amount_paid, is_fully_paid: upd.is_fully_paid })
         .eq("id", upd.id)
     ));
+    const failed = results.find((r: any) => r.error);
+    if (failed) throw failed.error;
   }
 
   console.log("[Waterfall] Complete. Entries updated:", entryUpdates.length, "Allocations updated:", allocUpdates.length);

@@ -547,8 +547,9 @@ export default function UsersManagement() {
 
             <Grid size={{ xs: 12, md: 6 }}>
               <FormControl fullWidth required>
-                <InputLabel>Role</InputLabel>
+                <InputLabel id="users-management-role-label">Role</InputLabel>
                 <Select
+                  labelId="users-management-role-label"
                   value={formData.role}
                   label="Role"
                   onChange={(e) =>
@@ -581,8 +582,9 @@ export default function UsersManagement() {
             {editingUser && (
             <Grid size={{ xs: 12, md: 6 }}>
               <FormControl fullWidth>
-                <InputLabel>Status</InputLabel>
+                <InputLabel id="users-management-status-label">Status</InputLabel>
                 <Select
+                  labelId="users-management-status-label"
                   value={formData.status}
                   label="Status"
                   onChange={(e) =>
@@ -609,8 +611,9 @@ export default function UsersManagement() {
             ) : (
               <Grid size={{ xs: 12 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Assigned Sites</InputLabel>
+                  <InputLabel id="users-management-assigned-sites-label">Assigned Sites</InputLabel>
                   <Select
+                    labelId="users-management-assigned-sites-label"
                     multiple
                     value={formData.assigned_sites}
                     onChange={handleSiteChange}

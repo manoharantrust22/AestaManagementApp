@@ -184,8 +184,9 @@ export default function RentalReturnDialog({
             {/* Select Item */}
             <Grid size={12}>
               <FormControl fullWidth required>
-                <InputLabel>Select Item to Return</InputLabel>
+                <InputLabel id="rental-return-dialog-select-item-to-return-label">Select Item to Return</InputLabel>
                 <Select
+                  labelId="rental-return-dialog-select-item-to-return-label"
                   value={selectedItemId}
                   label="Select Item to Return"
                   onChange={(e) => setSelectedItemId(e.target.value)}
@@ -272,8 +273,9 @@ export default function RentalReturnDialog({
                 {/* Condition */}
                 <Grid size={12}>
                   <FormControl fullWidth required>
-                    <InputLabel>Condition</InputLabel>
+                    <InputLabel id="rental-return-dialog-condition-label">Condition</InputLabel>
                     <Select
+                      labelId="rental-return-dialog-condition-label"
                       value={formData.condition}
                       label="Condition"
                       onChange={(e) =>

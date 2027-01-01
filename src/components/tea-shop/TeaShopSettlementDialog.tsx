@@ -1091,8 +1091,9 @@ export default function TeaShopSettlementDialog({
             {payerType === "site_engineer" && (
               <Box sx={{ mt: 2, pl: 4 }}>
                 <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-                  <InputLabel>Select Engineer</InputLabel>
+                  <InputLabel id="tea-shop-settlement-dialog-select-engineer-label">Select Engineer</InputLabel>
                   <Select
+                    labelId="tea-shop-settlement-dialog-select-engineer-label"
                     value={selectedEngineerId}
                     onChange={(e) => setSelectedEngineerId(e.target.value)}
                     label="Select Engineer"
@@ -1156,8 +1157,9 @@ export default function TeaShopSettlementDialog({
 
         {/* Link to Subcontract (Optional) */}
         <FormControl fullWidth size="small" sx={{ mb: 3 }}>
-          <InputLabel>Link to Subcontract (Optional)</InputLabel>
+          <InputLabel id="tea-shop-settlement-dialog-link-to-subcontract-optional-label">Link to Subcontract (Optional)</InputLabel>
           <Select
+            labelId="tea-shop-settlement-dialog-link-to-subcontract-optional-label"
             value={selectedSubcontractId}
             onChange={(e) => setSelectedSubcontractId(e.target.value)}
             label="Link to Subcontract (Optional)"
@@ -1175,8 +1177,9 @@ export default function TeaShopSettlementDialog({
 
         {/* Payment Mode */}
         <FormControl fullWidth size="small" sx={{ mb: 3 }}>
-          <InputLabel>Payment Mode</InputLabel>
+          <InputLabel id="tea-shop-settlement-dialog-payment-mode-label">Payment Mode</InputLabel>
           <Select
+            labelId="tea-shop-settlement-dialog-payment-mode-label"
             value={paymentMode}
             onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
             label="Payment Mode"

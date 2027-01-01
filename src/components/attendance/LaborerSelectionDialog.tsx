@@ -326,8 +326,9 @@ export default function LaborerSelectionDialog({
           />
 
           <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>Category</InputLabel>
+            <InputLabel id="laborer-selection-dialog-category-label">Category</InputLabel>
             <Select
+              labelId="laborer-selection-dialog-category-label"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               label="Category"
@@ -342,8 +343,9 @@ export default function LaborerSelectionDialog({
           </FormControl>
 
           <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>Team</InputLabel>
+            <InputLabel id="laborer-selection-dialog-team-label">Team</InputLabel>
             <Select
+              labelId="laborer-selection-dialog-team-label"
               value={teamFilter}
               onChange={(e) => setTeamFilter(e.target.value)}
               label="Team"
@@ -359,8 +361,9 @@ export default function LaborerSelectionDialog({
           </FormControl>
 
           <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel>Language</InputLabel>
+            <InputLabel id="laborer-selection-dialog-language-label">Language</InputLabel>
             <Select
+              labelId="laborer-selection-dialog-language-label"
               value={languageFilter}
               onChange={(e) => setLanguageFilter(e.target.value)}
               label="Language"

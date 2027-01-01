@@ -487,8 +487,9 @@ const SiteSectionsManager = memo(function SiteSectionsManager({
               fullWidth
             />
             <FormControl fullWidth>
-              <InputLabel>Status</InputLabel>
+              <InputLabel id="site-sections-manager-status-label">Status</InputLabel>
               <Select
+                labelId="site-sections-manager-status-label"
                 value={formStatus}
                 onChange={(e) => setFormStatus(e.target.value as typeof formStatus)}
                 label="Status"
@@ -499,8 +500,9 @@ const SiteSectionsManager = memo(function SiteSectionsManager({
               </Select>
             </FormControl>
             <FormControl fullWidth>
-              <InputLabel>Construction Phase</InputLabel>
+              <InputLabel id="site-sections-manager-construction-phase-label">Construction Phase</InputLabel>
               <Select
+                labelId="site-sections-manager-construction-phase-label"
                 value={formPhaseId || ""}
                 onChange={(e) => setFormPhaseId(e.target.value || null)}
                 label="Construction Phase"

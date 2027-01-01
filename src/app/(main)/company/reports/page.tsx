@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Box,
   Typography,
@@ -16,6 +16,7 @@ import {
   MenuItem,
   TextField,
   Button,
+  LinearProgress,
   Paper,
   Divider,
   Chip,
@@ -93,6 +94,8 @@ export default function CompanyReportsPage() {
   const [selectedSite, setSelectedSite] = useState<string>("all");
   const [sites, setSites] = useState<Array<{ id: string; name: string }>>([]);
   const [reportData, setReportData] = useState<ReportData | null>(null);
+  // Only the newest request may fill the page (filters can change mid-load).
+  const latestRequest = useRef(0);
 
   useEffect(() => {
     fetchSites();
@@ -118,30 +121,45 @@ export default function CompanyReportsPage() {
   };
 
   const fetchReportData = async () => {
+    const requestId = ++latestRequest.current;
     try {
       setLoading(true);
       setError("");
 
-      // Build query
-      let query = supabase
-        .from("daily_attendance")
-        .select(
+      // The API returns at most 1,000 rows per call, so read page by page:
+      // otherwise a long date range would silently show too low a total.
+      const PAGE_SIZE = 1000;
+      const attendance: unknown[] = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        let query = supabase
+          .from("daily_attendance")
+          .select(
+            `
+            id, daily_earnings, work_days, laborer_id, date,
+            laborers!daily_attendance_laborer_id_fkey(
+              name,
+              labor_categories!laborers_category_id_fkey(name)
+            ),
+            sites(name)
           `
-          *,
-          laborers!daily_attendance_laborer_id_fkey(name, category),
-          sites(name)
-        `
-        )
-        .gte("date", startDate)
-        .lte("date", endDate);
+          )
+          .gte("date", startDate)
+          .lte("date", endDate)
+          .eq("is_deleted", false)
+          .order("date")
+          .order("id")
+          .range(from, from + PAGE_SIZE - 1);
 
-      if (selectedSite !== "all") {
-        query = query.eq("site_id", selectedSite);
+        if (selectedSite !== "all") {
+          query = query.eq("site_id", selectedSite);
+        }
+
+        const { data, error: attError } = await query;
+        if (attError) throw attError;
+        attendance.push(...(data ?? []));
+        if (!data || data.length < PAGE_SIZE) break;
       }
-
-      const { data: attendance, error: attError } = await query;
-
-      if (attError) throw attError;
+      if (requestId !== latestRequest.current) return;
 
       // Process data
       const attList = attendance as
@@ -187,7 +205,7 @@ export default function CompanyReportsPage() {
       // Category-wise breakdown
       const categoryMap = new Map<string, number>();
       attList?.forEach((a) => {
-        const category = (a.laborers as any)?.category || "General";
+        const category = (a.laborers as any)?.labor_categories?.name || "General";
         categoryMap.set(
           category,
           (categoryMap.get(category) || 0) + (a.daily_earnings || 0)
@@ -251,9 +269,11 @@ export default function CompanyReportsPage() {
         topLaborers,
       });
     } catch (err: any) {
+      if (requestId !== latestRequest.current) return;
+      setReportData(null);
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (requestId === latestRequest.current) setLoading(false);
     }
   };
 
@@ -326,8 +346,9 @@ export default function CompanyReportsPage() {
         <Grid container spacing={2} alignItems="center">
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <FormControl fullWidth size="small">
-              <InputLabel>Report Type</InputLabel>
+              <InputLabel id="reports-report-type-label">Report Type</InputLabel>
               <Select
+                labelId="reports-report-type-label"
                 value={reportType}
                 onChange={(e) => setReportType(e.target.value as any)}
                 label="Report Type"
@@ -340,8 +361,9 @@ export default function CompanyReportsPage() {
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <FormControl fullWidth size="small">
-              <InputLabel>Site</InputLabel>
+              <InputLabel id="reports-site-label">Site</InputLabel>
               <Select
+                labelId="reports-site-label"
                 value={selectedSite}
                 onChange={(e) => setSelectedSite(e.target.value)}
                 label="Site"
@@ -393,6 +415,11 @@ export default function CompanyReportsPage() {
           </Grid>
         </Grid>
       </Paper>
+
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Named laborers only. Market laborers are not included.
+      </Typography>
+      {loading && <LinearProgress sx={{ mb: 2 }} />}
 
       {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>

@@ -127,8 +127,9 @@ function EditMarketLaborerDialogComponent({
             />
 
             <FormControl fullWidth size="small">
-              <InputLabel>W/D Units</InputLabel>
+              <InputLabel id="edit-market-laborer-dialog-w-d-units-label">W/D Units</InputLabel>
               <Select
+                labelId="edit-market-laborer-dialog-w-d-units-label"
                 value={editForm.day_units}
                 onChange={(e) =>
                   setEditForm({

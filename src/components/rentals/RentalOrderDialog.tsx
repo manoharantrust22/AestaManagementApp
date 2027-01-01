@@ -445,8 +445,9 @@ export default function RentalOrderDialog({
           {itemVariants.length > 0 && (
             <Grid size={{ xs: 12, md: 3 }}>
               <FormControl fullWidth size="small" required>
-                <InputLabel>Size</InputLabel>
+                <InputLabel id="rental-order-dialog-size-label">Size</InputLabel>
                 <Select
+                  labelId="rental-order-dialog-size-label"
                   value={selectedSizeId ?? ""}
                   label="Size"
                   onChange={(e) => setSelectedSizeId((e.target.value as string) || null)}
@@ -696,8 +697,9 @@ export default function RentalOrderDialog({
 
           <Grid size={{ xs: 6, sm: 3 }}>
             <FormControl fullWidth size="small">
-              <InputLabel>Handled By</InputLabel>
+              <InputLabel id="rental-order-dialog-handled-by-label">Handled By</InputLabel>
               <Select
+                labelId="rental-order-dialog-handled-by-label"
                 value={outwardBy}
                 label="Handled By"
                 onChange={(e) =>

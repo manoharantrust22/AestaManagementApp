@@ -44,6 +44,7 @@ export default function PageHeader({
         {showBack && (
           <Tooltip title="Go back">
             <IconButton
+              aria-label="Go back"
               onClick={handleBack}
               size="small"
               sx={{
