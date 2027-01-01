@@ -72,6 +72,7 @@ import DateRangePicker from "@/components/common/DateRangePicker";
 import RedirectConfirmDialog from "@/components/common/RedirectConfirmDialog";
 import { InspectPane } from "@/components/common/InspectPane";
 import { entitySettlementRef } from "@/components/common/InspectPane/types";
+import { deleteSettlement } from "@/lib/services/settlementService";
 import { cancelMiscExpense } from "@/lib/services/miscExpenseService";
 import {
   getSiteSubcontractTotals,
@@ -779,9 +780,11 @@ export default function ExpensesPageV2() {
         site_payer_id: form.site_payer_id || null,
       };
       if (editingExpense) {
-        await (supabase.from("expenses") as any).update(payload).eq("id", editingExpense.id);
+        const { error } = await (supabase.from("expenses") as any).update(payload).eq("id", editingExpense.id);
+        if (error) throw error;
       } else {
-        await (supabase.from("expenses") as any).insert(payload);
+        const { error } = await (supabase.from("expenses") as any).insert(payload);
+        if (error) throw error;
       }
       await refetch();
       setDialogOpen(false);
@@ -873,17 +876,10 @@ export default function ExpensesPageV2() {
     if (!expense) return;
     setSubmitting(true);
     try {
-      const { error } = await supabase
-        .from("settlement_groups")
-        .update({
-          is_cancelled: true,
-          cancelled_at: new Date().toISOString(),
-          cancelled_by: userProfile?.name || "Unknown",
-          cancelled_by_user_id: userProfile?.id || null,
-          cancellation_reason: "Orphaned settlement cancelled from expenses page",
-        })
-        .eq("id", expense.source_id);
-      if (error) throw error;
+      await deleteSettlement(supabase, {
+        settlementGroupId: expense.source_id || expense.id,
+        reason: "Orphaned settlement cancelled from expenses page",
+      });
       setOrphanCancelDialog({ open: false, expense: null });
       await refetch();
     } catch (err: any) {

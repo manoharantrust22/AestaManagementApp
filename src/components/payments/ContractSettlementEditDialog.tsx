@@ -208,6 +208,27 @@ export default function ContractSettlementEditDialog({
     setError(null);
 
     try {
+      // The wallet entry behind a wallet-paid or moved settlement keeps its own
+      // amount, so changing it only here would leave the two disagreeing.
+      if (amountChanged) {
+        const { data: linked, error: linkedError } = await (supabase
+          .from("settlement_groups") as any)
+          .select("engineer_transaction_id, transfer_id")
+          .eq("id", settlement.settlementGroupId)
+          .single();
+        if (linkedError) throw linkedError;
+        if (linked?.engineer_transaction_id) {
+          throw new Error(
+            "This was paid from an engineer's wallet, so the amount cannot be changed here. Delete it (the money goes back to the wallet) and record it again."
+          );
+        }
+        if (linked?.transfer_id) {
+          throw new Error(
+            "This payment was moved between sites, so the amount cannot be changed here. Undo the move first."
+          );
+        }
+      }
+
       // Update settlement_groups record (source of truth — has payer_source_split column).
       const { error: updateError } = await (supabase
         .from("settlement_groups") as any)
@@ -256,7 +277,7 @@ export default function ContractSettlementEditDialog({
 
           // Update each labor_payment with the new amount
           for (const item of newAmounts) {
-            await supabase
+            const { error: paymentError } = await supabase
               .from("labor_payments")
               .update({
                 amount: item.amount,
@@ -267,11 +288,12 @@ export default function ContractSettlementEditDialog({
                 subcontract_id: subcontractId,
               })
               .eq("id", item.id);
+            if (paymentError) throw paymentError;
           }
         }
       } else {
         // Amount not changed, just update metadata
-        await supabase
+        const { error: paymentError } = await supabase
           .from("labor_payments")
           .update({
             actual_payment_date: paymentDate?.format("YYYY-MM-DD"),
@@ -281,6 +303,7 @@ export default function ContractSettlementEditDialog({
             subcontract_id: subcontractId,
           })
           .eq("settlement_group_id", settlement.settlementGroupId);
+        if (paymentError) throw paymentError;
       }
 
       onSuccess?.();

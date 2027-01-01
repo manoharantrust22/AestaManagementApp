@@ -878,7 +878,8 @@ export default function CompanySitesPage() {
       )
         return;
       try {
-        await supabase.from("sites").delete().eq("id", id);
+        const { error } = await supabase.from("sites").delete().eq("id", id);
+        if (error) throw error;
         setSnackbar({
           open: true,
           message: "Site deleted successfully",

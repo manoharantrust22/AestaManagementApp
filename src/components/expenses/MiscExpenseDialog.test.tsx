@@ -38,6 +38,10 @@ vi.mock("@/hooks/queries/usePayerSources", () => ({
     deleteSource: vi.fn(),
   }),
 }));
+// The double-entry warning has its own test; here it would need a QueryClient.
+vi.mock("@/hooks/queries/usePossibleDuplicates", () => ({
+  usePossibleDuplicates: () => [],
+}));
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => {
     const chain: any = {

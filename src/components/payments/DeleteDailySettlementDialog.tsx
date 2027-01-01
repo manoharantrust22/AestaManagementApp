@@ -26,7 +26,8 @@ import {
 } from "@mui/icons-material";
 import dayjs from "dayjs";
 import { createClient } from "@/lib/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
+import { deleteSettlement } from "@/lib/services/settlementService";
+import { broadcastWalletChange } from "@/hooks/queries/useEngineerWalletV2";
 import type { SettlementDetails } from "./SettlementRefDetailDialog";
 
 interface DeleteDailySettlementDialogProps {
@@ -47,7 +48,6 @@ export default function DeleteDailySettlementDialog({
   onSuccess,
 }: DeleteDailySettlementDialogProps) {
   const theme = useTheme();
-  const { userProfile } = useAuth();
   const supabase = createClient();
 
   const [loading, setLoading] = useState(false);
@@ -62,93 +62,13 @@ export default function DeleteDailySettlementDialog({
     setError(null);
 
     try {
-      // 1. Cancel the settlement_group (soft delete)
-      const { error: cancelError } = await (supabase as any)
-        .from("settlement_groups")
-        .update({
-          is_cancelled: true,
-          cancelled_at: new Date().toISOString(),
-          cancelled_by: userProfile?.name || "Unknown",
-          cancelled_by_user_id: userProfile?.id,
-          cancellation_reason: reason || "User requested deletion",
-        })
-        .eq("id", settlement.settlementGroupId);
-
-      if (cancelError) {
-        throw cancelError;
-      }
-
-      // 1b. Reverse the engineer-wallet debit tied to this settlement, if any.
-      // Without this, cancelling the settlement leaves the ₹ spend live — re-settling the
-      // same date would double-charge the wallet (the exact bug this dialog is the recovery
-      // path for). Cancelling the transaction excludes it from the balance/pools views (which
-      // filter cancelled_at IS NULL); clearing its allocations keeps the pool math clean.
-      const { data: sgRow } = await (supabase as any)
-        .from("settlement_groups")
-        .select("engineer_transaction_id")
-        .eq("id", settlement.settlementGroupId)
-        .maybeSingle();
-      const walletTxnId: string | null = sgRow?.engineer_transaction_id ?? null;
-      if (walletTxnId) {
-        const { error: txnError } = await (supabase as any)
-          .from("site_engineer_transactions")
-          .update({
-            cancelled_at: new Date().toISOString(),
-            cancelled_by: userProfile?.name || "Unknown",
-            cancelled_by_user_id: userProfile?.id,
-            cancellation_reason: `Reversed with settlement ${settlement.settlementReference}`,
-          })
-          .eq("id", walletTxnId)
-          .is("cancelled_at", null);
-        if (txnError) {
-          console.warn("Error reversing engineer wallet debit:", txnError);
-        }
-        const { error: allocError } = await (supabase as any)
-          .from("engineer_wallet_spend_allocations")
-          .delete()
-          .eq("spend_id", walletTxnId);
-        if (allocError) {
-          console.warn("Error clearing wallet spend allocations:", allocError);
-        }
-      }
-
-      // 2. Reset daily_attendance records linked to this settlement
-      const { error: dailyError } = await supabase
-        .from("daily_attendance")
-        .update({
-          is_paid: false,
-          payment_date: null,
-          payment_mode: null,
-          paid_via: null,
-          engineer_transaction_id: null,
-          payment_proof_url: null,
-          payment_notes: null,
-          settlement_group_id: null,
-        })
-        .eq("settlement_group_id", settlement.settlementGroupId);
-
-      if (dailyError) {
-        console.warn("Error resetting daily_attendance:", dailyError);
-      }
-
-      // 3. Reset market_laborer_attendance records linked to this settlement
-      const { error: marketError } = await supabase
-        .from("market_laborer_attendance")
-        .update({
-          is_paid: false,
-          payment_date: null,
-          payment_mode: null,
-          paid_via: null,
-          engineer_transaction_id: null,
-          payment_proof_url: null,
-          payment_notes: null,
-          settlement_group_id: null,
-        })
-        .eq("settlement_group_id", settlement.settlementGroupId);
-
-      if (marketError) {
-        console.warn("Error resetting market_laborer_attendance:", marketError);
-      }
+      // One path for every settlement delete: attendance, wallet spend, group and
+      // payment rows are undone together.
+      const result = await deleteSettlement(supabase, {
+        settlementGroupId: settlement.settlementGroupId,
+        reason: reason.trim() || "User requested deletion",
+      });
+      if (result.spendCancelled) broadcastWalletChange();
 
       onSuccess?.();
       onClose();

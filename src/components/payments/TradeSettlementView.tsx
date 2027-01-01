@@ -47,7 +47,8 @@ import DeleteContractSettlementDialog from "@/components/payments/DeleteContract
 import ContractSettlementEditDialog from "@/components/payments/ContractSettlementEditDialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSelectedSite } from "@/contexts/SiteContext";
-import { useCurrentUserWalletEnabled } from "@/hooks/queries/useEngineerWalletV2";
+import { broadcastWalletChange, useCurrentUserWalletEnabled } from "@/hooks/queries/useEngineerWalletV2";
+import { softDeleteSubcontractPayment } from "@/lib/services/subcontractService";
 import type { LaborTrackingMode, TradeContract } from "@/types/trade.types";
 import type { TradeColor } from "@/theme/tradeColors";
 import type { DateWiseSettlement, PaymentMode, PaymentChannel } from "@/types/payment.types";
@@ -387,6 +388,7 @@ export function TradeSettlementView({
   const [deleteTarget, setDeleteTarget] = useState<SettlementRecord | null>(null);
   const [editTarget, setEditTarget] = useState<DateWiseSettlement | null>(null);
   const [headcountDeletingId, setHeadcountDeletingId] = useState<string | null>(null);
+  const [headcountError, setHeadcountError] = useState<string | null>(null);
 
   const toEditable = (s: SettlementRecord): DateWiseSettlement => ({
     settlementGroupId: s.id,
@@ -953,6 +955,11 @@ export function TradeSettlementView({
           </Box>
         ) : (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+            {headcountError && (
+              <Alert severity="error" onClose={() => setHeadcountError(null)}>
+                {headcountError}
+              </Alert>
+            )}
             {(settlementItems as HeadcountSettlement[]).map((s) => (
               <HeadcountSettlementCard
                 key={s.id}
@@ -961,11 +968,19 @@ export function TradeSettlementView({
                 deleting={headcountDeletingId === s.id}
                 onDelete={async () => {
                   setHeadcountDeletingId(s.id);
+                  setHeadcountError(null);
                   try {
-                    await (supabase as any)
-                      .from("subcontract_payments")
-                      .update({ is_deleted: true })
-                      .eq("id", s.id);
+                    // Also refunds the engineer's wallet when it paid this.
+                    const result = await softDeleteSubcontractPayment(supabase, {
+                      paymentId: s.id,
+                      reason: "Deleted from the trade settlement list",
+                      userId: userProfile?.id ?? "",
+                    });
+                    if (!result.success) {
+                      setHeadcountError(result.error ?? "Could not delete this payment.");
+                      return;
+                    }
+                    if (result.walletReversed) broadcastWalletChange();
                     invalidateAll();
                   } finally { setHeadcountDeletingId(null); }
                 }}

@@ -15,6 +15,7 @@
 
 import { useState } from "react";
 import {
+  Alert,
   Button,
   Checkbox,
   Dialog,
@@ -48,6 +49,7 @@ export function RateUpdatePromptDialog({
 }) {
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const supabase = createClient();
 
   const toggle = (id: string) =>
@@ -67,6 +69,7 @@ export function RateUpdatePromptDialog({
       return;
     }
     setSaving(true);
+    setError(null);
     try {
       const updates = items
         .filter((it) => checked.has(it.material_id))
@@ -79,15 +82,19 @@ export function RateUpdatePromptDialog({
         // vendor_inventory isn't in database.types.ts yet — cast to any to
         // match the convention used elsewhere (see useVendorInventory.ts,
         // useSpotPurchases.ts).
-        await (supabase as any)
+        const { error: updateError } = await (supabase as any)
           .from("vendor_inventory")
           .update({ current_price: u.current_price })
           .eq("material_id", u.material_id)
           .eq("vendor_id", u.vendor_id);
+        if (updateError) throw updateError;
       }
+      onClose();
+    } catch (err) {
+      console.error("Failed to update vendor rates:", err);
+      setError("The rates were not updated. Check the connection and try again.");
     } finally {
       setSaving(false);
-      onClose();
     }
   };
 
@@ -95,6 +102,11 @@ export function RateUpdatePromptDialog({
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>Update standard rate?</DialogTitle>
       <DialogContent dividers>
+        {error && (
+          <Alert severity="error" sx={{ mb: 1 }}>
+            {error}
+          </Alert>
+        )}
         <Typography variant="body2" sx={{ mb: 1 }}>
           You paid different prices than the catalog rate. Tick lines whose new rate should become the standard.
         </Typography>

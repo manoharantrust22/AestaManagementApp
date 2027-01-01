@@ -768,9 +768,10 @@ export default function TeaShopEntryDialog({
               split_target_site_id: shop.site_id, // Primary site is the "target" from secondary's perspective
             };
 
-            await (supabase
+            const { error: secondaryError } = await (supabase
               .from("tea_shop_entries") as any)
               .insert(secondaryEntryData);
+            if (secondaryError) throw secondaryError;
           }
         }
       }

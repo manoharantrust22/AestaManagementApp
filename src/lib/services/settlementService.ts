@@ -1503,6 +1503,53 @@ export async function reverseSettlement(
   };
 }
 
+/**
+ * Delete a settlement from the UI: reverse it (attendance, wallet spend, group),
+ * then remove its labor_payments and their week allocations, which the reports
+ * would otherwise keep counting. Every step throws on failure, and the whole
+ * thing is safe to run again if a later step failed.
+ */
+export async function deleteSettlement(
+  supabase: SupabaseClient,
+  args: { settlementGroupId: string; reason?: string | null }
+): Promise<ReverseSettlementResult> {
+  const result = await reverseSettlement(supabase, args);
+
+  const { data: payments, error: fetchError } = await supabase
+    .from("labor_payments")
+    .select("id")
+    .eq("settlement_group_id", args.settlementGroupId);
+  if (fetchError) throw fetchError;
+
+  const paymentIds = (payments ?? []).map((p: { id: string }) => p.id);
+  if (paymentIds.length === 0) return result;
+
+  const { error: attendanceError } = await supabase
+    .from("daily_attendance")
+    .update({
+      is_paid: false,
+      payment_date: null,
+      payment_id: null,
+      settlement_group_id: null,
+    })
+    .in("payment_id", paymentIds);
+  if (attendanceError) throw attendanceError;
+
+  const { error: allocationError } = await supabase
+    .from("payment_week_allocations")
+    .delete()
+    .in("labor_payment_id", paymentIds);
+  if (allocationError) throw allocationError;
+
+  const { error: paymentError } = await supabase
+    .from("labor_payments")
+    .delete()
+    .in("id", paymentIds);
+  if (paymentError) throw paymentError;
+
+  return result;
+}
+
 export interface MoveSettlementsArgs {
   /** Destination site (must be in the same site_group as the origin). */
   toSiteId: string;

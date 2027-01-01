@@ -167,7 +167,7 @@ export default function DailySettlementEditDialog({
         .eq("settlement_group_id", settlement.settlementGroupId);
 
       if (dailyError) {
-        console.warn("Error updating daily_attendance:", dailyError);
+        throw dailyError;
       }
 
       // Update related market_laborer_attendance records (if any).
@@ -185,7 +185,7 @@ export default function DailySettlementEditDialog({
         .eq("settlement_group_id", settlement.settlementGroupId);
 
       if (marketError) {
-        console.warn("Error updating market_laborer_attendance:", marketError);
+        throw marketError;
       }
 
       onSuccess?.();

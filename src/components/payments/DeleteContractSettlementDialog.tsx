@@ -31,8 +31,8 @@ import {
 } from "@mui/icons-material";
 import dayjs from "dayjs";
 import { createClient } from "@/lib/supabase/client";
-import { supabaseQueryWithTimeout } from "@/lib/utils/supabaseQuery";
-import { useAuth } from "@/contexts/AuthContext";
+import { deleteSettlement } from "@/lib/services/settlementService";
+import { broadcastWalletChange } from "@/hooks/queries/useEngineerWalletV2";
 
 // Settlement record type (matches ContractPaymentHistoryDialog)
 interface SettlementRecord {
@@ -74,7 +74,6 @@ export default function DeleteContractSettlementDialog({
   onSuccess,
 }: DeleteContractSettlementDialogProps) {
   const theme = useTheme();
-  const { userProfile } = useAuth();
   const supabase = createClient();
 
   const [loading, setLoading] = useState(false);
@@ -89,61 +88,13 @@ export default function DeleteContractSettlementDialog({
     setError(null);
 
     try {
-      // 1. Soft delete the settlement_group (mark as cancelled)
-      const { error: cancelError } = await (supabase
-        .from("settlement_groups") as any)
-        .update({
-          is_cancelled: true,
-          cancelled_at: new Date().toISOString(),
-          cancelled_by: userProfile?.name || "Unknown",
-          cancelled_by_user_id: userProfile?.id,
-          cancellation_reason: reason || "User requested deletion",
-        })
-        .eq("id", settlement.id);
-
-      if (cancelError) {
-        throw cancelError;
-      }
-
-      // 2. Get labor_payments for this settlement and clean up
-      const { data: payments, error: paymentsError } = await supabaseQueryWithTimeout(
-        supabase
-          .from("labor_payments")
-          .select("id, laborer_id")
-          .eq("settlement_group_id", settlement.id)
-      );
-
-      if (paymentsError) {
-        console.error("Error fetching labor_payments:", paymentsError);
-      }
-
-      if (payments && payments.length > 0) {
-        // Reset attendance records linked to these payments
-        for (const payment of payments) {
-          await supabase
-            .from("daily_attendance")
-            .update({
-              is_paid: false,
-              payment_date: null,
-              payment_id: null,
-              settlement_group_id: null,
-            })
-            .eq("payment_id", payment.id);
-        }
-
-        // Delete payment_week_allocations
-        const paymentIds = payments.map((p) => p.id);
-        await supabase
-          .from("payment_week_allocations")
-          .delete()
-          .in("labor_payment_id", paymentIds);
-
-        // Delete labor_payments
-        await supabase
-          .from("labor_payments")
-          .delete()
-          .eq("settlement_group_id", settlement.id);
-      }
+      // One path for every settlement delete: attendance, wallet spend, group and
+      // payment rows are undone together.
+      const result = await deleteSettlement(supabase, {
+        settlementGroupId: settlement.id,
+        reason: reason.trim() || "User requested deletion",
+      });
+      if (result.spendCancelled) broadcastWalletChange();
 
       onSuccess?.();
       onClose();

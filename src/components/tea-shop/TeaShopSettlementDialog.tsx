@@ -44,7 +44,7 @@ import PayerSourceSplitInput from "@/components/settlement/PayerSourceSplitInput
 import { isSiteEngineerPayingFromWallet } from "@/components/expenses/walletPayerLock";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSite } from "@/contexts/SiteContext";
-import { recordSpend } from "@/lib/services/engineerWalletV2";
+import { cancelTransaction, recordSpend } from "@/lib/services/engineerWalletV2";
 import { useEngineerWalletBalance } from "@/hooks/queries/useEngineerWalletV2";
 import WalletBalancePreview from "@/components/wallet-v2/WalletBalancePreview";
 import type { Database } from "@/types/database.types";
@@ -540,6 +540,18 @@ export default function TeaShopSettlementDialog({
       }
     }
 
+    // The wallet entry behind a wallet-paid settlement keeps its own amount.
+    if (
+      isEditMode &&
+      settlement?.site_engineer_transaction_id &&
+      Math.abs(amountPaying - Number(settlement.amount_paid)) > 0.01
+    ) {
+      setError(
+        "This was paid from an engineer's wallet, so the amount cannot be changed here. Remove it from the wallet page and record it again."
+      );
+      return;
+    }
+
     // Soft confirm before saving a brand-new settlement with no subcontract
     // link. Skipped on edit (user is consciously editing the row) and bypassed
     // when the user has already clicked "Save anyway" in the confirm dialog.
@@ -647,9 +659,10 @@ export default function TeaShopSettlementDialog({
         settlementId = settlement.id;
 
         // Delete old allocations
-        await (supabase.from as any)("tea_shop_settlement_allocations")
+        const { error: clearError } = await (supabase.from as any)("tea_shop_settlement_allocations")
           .delete()
           .eq("settlement_id", settlement.id);
+        if (clearError) throw clearError;
       } else {
         // Create new settlement
         const { data: newSettlement, error: settlementError } = await (supabase
@@ -658,7 +671,21 @@ export default function TeaShopSettlementDialog({
           .select()
           .single();
 
-        if (settlementError) throw settlementError;
+        if (settlementError) {
+          // The wallet was debited just above. With no settlement behind it, that
+          // money would silently disappear from the engineer's balance.
+          if (engineerTransactionId) {
+            await cancelTransaction(supabase, {
+              id: engineerTransactionId,
+              reason: "Auto-reversed: tea settlement was not saved",
+              cancelled_by: userProfile?.name || "System",
+              cancelled_by_user_id: userProfile?.id ?? "",
+            }).catch((reverseErr) =>
+              console.error("Failed to cancel orphan wallet spend:", reverseErr)
+            );
+          }
+          throw settlementError;
+        }
         settlementId = newSettlement.id;
       }
 

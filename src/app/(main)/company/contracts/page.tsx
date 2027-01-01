@@ -524,17 +524,24 @@ export default function CompanyContractsPage() {
       if (!res.success) throw new Error(res.error || "Failed to record payment");
 
       // Update subcontract status if fully paid
+      let statusWarning: string | null = null;
       const newTotalPaid =
         (selectedSubcontract.total_paid || 0) + paymentForm.amount;
       if (newTotalPaid >= selectedSubcontract.total_value) {
-        await (supabase.from("subcontracts") as any)
+        const { error: statusError } = await (supabase.from("subcontracts") as any)
           .update({ status: "completed" })
           .eq("id", selectedSubcontract.id);
+        // The payment itself is saved, so never say it failed: that invites a second one.
+        if (statusError) {
+          statusWarning =
+            "The payment is saved, but the contract could not be marked completed. Change its status by editing the contract.";
+        }
       }
 
       await fetchSubcontracts();
       setPaymentDialogOpen(false);
       setSelectedSubcontract(null);
+      if (statusWarning) setError(statusWarning);
     } catch (err: any) {
       console.error("Error recording payment:", err);
       setError("Failed to record payment: " + err.message);

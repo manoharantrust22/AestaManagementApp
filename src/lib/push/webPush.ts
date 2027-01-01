@@ -1,4 +1,5 @@
-import webpush from "web-push";
+// web-push 4 has named exports only; a default import is undefined at run time.
+import * as webpush from "web-push";
 
 /** Server-only. VAPID keys: `npx web-push generate-vapid-keys`. */
 let configured = false;

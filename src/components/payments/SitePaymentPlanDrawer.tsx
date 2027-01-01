@@ -19,6 +19,7 @@ import {
   Tooltip,
   Typography,
   CircularProgress,
+  Alert,
 } from "@mui/material";
 import {
   Add,
@@ -61,6 +62,7 @@ export default function SitePaymentPlanDrawer({
 }: Props) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [planName, setPlanName] = useState("Payment Plan");
   const [contractValue, setContractValue] = useState(0);
@@ -184,18 +186,22 @@ export default function SitePaymentPlanDrawer({
   const handleSave = async () => {
     if (!siteId) return;
     setSaving(true);
+    setSaveError(null);
     try {
       // Persist contract value on site
-      await supabase
+      const { error: siteError } = await supabase
         .from("sites")
         .update({ project_contract_value: contractValue || null })
         .eq("id", siteId);
+      if (siteError) throw siteError;
 
-      // Replace milestones for this site
-      await supabase
+      // Replace milestones for this site. The old ones go only after the new ones
+      // are saved, so a dropped connection cannot leave the site with no plan.
+      const { data: previous, error: previousError } = await supabase
         .from("site_payment_milestones")
-        .delete()
+        .select("id")
         .eq("site_id", siteId);
+      if (previousError) throw previousError;
 
       const payload = phases.map((p, idx) => ({
         site_id: siteId,
@@ -215,6 +221,14 @@ export default function SitePaymentPlanDrawer({
         .select();
 
       if (error) throw error;
+
+      if (previous && previous.length > 0) {
+        const { error: deleteError } = await supabase
+          .from("site_payment_milestones")
+          .delete()
+          .in("id", previous.map((m) => m.id));
+        if (deleteError) throw deleteError;
+      }
 
       const normalized = (inserted || []).map((m: any, idx: number) => ({
         id: m.id,
@@ -241,6 +255,7 @@ export default function SitePaymentPlanDrawer({
       setEditing(false);
     } catch (err) {
       console.error("Failed to save plan", err);
+      setSaveError("The plan was not saved completely. Check the connection, reopen the plan and try again.");
     } finally {
       setSaving(false);
     }
@@ -271,6 +286,11 @@ export default function SitePaymentPlanDrawer({
         </IconButton>
       </Box>
       <Divider />
+      {saveError && (
+        <Alert severity="error" onClose={() => setSaveError(null)}>
+          {saveError}
+        </Alert>
+      )}
 
       {loading ? (
         <Box sx={{ p: 3, display: "flex", justifyContent: "center" }}>
